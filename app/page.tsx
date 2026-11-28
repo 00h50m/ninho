@@ -8,6 +8,7 @@ import { LoginScreen, NoHouseScreen } from '@/components/LoginScreen'
 import { isOfflineError, rememberHousehold } from '@/lib/offline'
 import { forgetMember, readMember, rememberMember, type Member } from '@/lib/member'
 import { writeDeviceWho } from '@/lib/device'
+import { NovaVersao } from '@/components/NovaVersao'
 import { inviteCode, savePendingInvite } from '@/lib/convite'
 
 type Phase =
@@ -18,7 +19,12 @@ type Phase =
   | { k: 'error', msg: string }
   | { k: 'ready', member: Member }
 
+// O aviso de versão nova aparece em qualquer tela (também no login)
 export default function Home() {
+  return <><NovaVersao/><HomeInner/></>
+}
+
+function HomeInner() {
   const [phase, setPhase] = useState<Phase>({ k: 'loading' })
 
   // Service worker: abre sem internet e recebe notificações (só no build de produção)

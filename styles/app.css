@@ -1976,3 +1976,52 @@ html.rp-open body{overflow:hidden}
 .conv{margin-top:12px;padding:12px 14px;border:1px dashed var(--bd2);border-radius:var(--r);display:flex;flex-direction:column;gap:8px}
 .conv .btn{align-self:flex-start}
 .conv-l{font-family:var(--font-mono);font-size:12.5px}
+
+/* ══ F1 · Início "só o essencial" ═══════════════════════════════════════ */
+.hoje .hj-h{margin:4px 0 14px}
+.hoje .hj-h h1{font-size:24px;font-weight:500;letter-spacing:-.02em;margin:0}
+.hoje .hj-h p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.hoje .today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:14px}
+.hoje .today.solo{grid-template-columns:minmax(0,1fr);max-width:640px}
+@media(max-width:860px){.hoje .today{grid-template-columns:minmax(0,1fr)}}
+.ph2{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.ph2 h2{font-size:16px;font-weight:600;margin:0}
+.ph2-n{font-size:12px;color:var(--sub)}
+.ph2-sw{margin-left:auto;font-size:13px}
+@media(min-width:861px){.ph2-sw{display:none}}
+.calm{padding:10px 2px;color:var(--sub);font-size:14px}
+.grp-agora{margin-bottom:4px}
+/* a linha da tarefa: nome e no máximo uma informação */
+.tr .trm .tm{font-size:12.5px;color:var(--sub)}
+.tr .trm .tm-late{color:var(--cor-tx);font-weight:500}
+.tr .trm .tm-help{color:var(--pur)}
+.tr .trm .tm-ess{color:var(--cor-tx)}
+.tr .trm .tm-done{color:var(--green)}
+.tr .tr-more{flex-shrink:0;opacity:.7}
+.tr .tr-more:hover{opacity:1}
+.tr .tr-more.nd-b{font-size:16px}
+/* a faixa da casa */
+.faixa{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 12px}
+.fx-t{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--bd);border-radius:var(--r);background:var(--sf);color:var(--tx);cursor:pointer;min-height:var(--touch)}
+.fx-t:hover{border-color:var(--bd2)}
+.fx-i{grid-row:1/3;font-size:20px;line-height:1}
+.fx-t b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-t small{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:420px){.faixa{grid-template-columns:1fr 1fr}}
+/* avisos de uma linha */
+.hj-note{display:flex;align-items:center;gap:6px;width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid var(--abdr);background:var(--abg);border-radius:var(--rs);color:var(--tx);font-size:13.5px;text-align:left;cursor:pointer}
+.hj-note span{margin-left:auto;color:var(--sub)}
+.banner.help{width:100%;text-align:left;cursor:pointer;background:var(--pbg);border-color:var(--pbdr);color:var(--tx)}
+.news-1{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border:1px dashed var(--bd2);border-radius:var(--rs);margin-bottom:10px}
+.news-1b{flex:1;text-align:left;background:none;border:none;color:var(--tx);font-size:13.5px;padding:8px 0;cursor:pointer}
+/* Nós › Semana: como está a semana (veio do Início) */
+.semana-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;color:var(--tx)}
+.semana-row span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.semana-row small{font-size:12.5px;color:var(--sub)}
+.semana-ic{font-size:22px}
+.semana-row.surv{border-color:var(--cbdr);background:var(--cbg)}
+
+/* ── nova versão disponível ── */
+.nv{position:fixed;left:0;right:0;margin-inline:auto;width:max-content;top:calc(8px + var(--safe-t,0px));z-index:80;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;border-radius:999px;background:var(--tx);color:var(--bg);font-size:13.5px;box-shadow:var(--shadow-md)}
+.nv-b{border:none;border-radius:999px;padding:8px 14px;background:var(--pri);color:var(--on-pri);font:inherit;font-weight:600;cursor:pointer;min-height:36px}
+.nv-x{border:none;background:transparent;color:inherit;opacity:.7;font-size:14px;padding:6px 8px;cursor:pointer}

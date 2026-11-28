@@ -162,3 +162,26 @@ function soloPlan<P extends { dogItems: Array<{ owner: Who }> }>(p: P): P {
     conflictOf: () => null,
   } as P
 }
+
+/**
+ * Grupos simples da lista do dia (F1): "Agora" (atrasadas, as próximas 2 horas, essenciais sem
+ * horário, pontuais vencidas e as do plano da semana para hoje), "Mais tarde hoje" (o resto do dia)
+ * e "Sem pressa" (semana, quinzena e mês, ainda sem dia). Cada grupo do mais urgente ao menos.
+ */
+export function simpleGroups(list: HItem[], nowHM: string, today: string, soonMin = 120): Array<{ k: 'agora' | 'hoje' | 'periodo', label: string, items: HItem[] }> {
+  const toMin = (hm: string) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m }
+  const limit = toMin(nowHM) + soonMin
+  const g: Record<'agora' | 'hoje' | 'periodo', HItem[]> = { agora: [], hoje: [], periodo: [] }
+  for (const t of list) {
+    const time = hhmm(t.scheduled_time)
+    const overdueOnce = t.task?.frequency === 'once' && !!t.task.due_date && t.task.due_date < today
+    const plannedToday = !!t.task?.planned_on && t.task.planned_on <= today
+    if (t.frequency === 'daily' || t.frequency === 'once' || plannedToday) {
+      if (overdueOnce || plannedToday || isLate(t, nowHM) || (time && toMin(time) <= limit) || (!time && t.essential)) g.agora.push(t)
+      else g.hoje.push(t)
+    } else g.periodo.push(t)
+  }
+  const ord = (a: HItem, b: HItem) => Number(isLate(b, nowHM)) - Number(isLate(a, nowHM)) || byTime(a, b) || Number(b.essential) - Number(a.essential)
+  return ([['agora', 'Agora'], ['hoje', 'Mais tarde hoje'], ['periodo', 'Sem pressa · semana e mês']] as const)
+    .filter(([k]) => g[k].length).map(([k, label]) => ({ k, label, items: g[k].sort(ord) }))
+}

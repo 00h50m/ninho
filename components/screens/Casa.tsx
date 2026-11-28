@@ -1,6 +1,7 @@
 'use client'
 // Casa: tarefas, compras, comida (despensa e jantar) e mais (manutenção, agenda, faxinão, sugestões).
 // O estado e as ações vêm de useNinhoApp (components/app/useNinhoApp.tsx).
+import { SobrouCard } from '@/components/SobrouCard'
 import { EmptyNino } from '@/components/ui/Empty'
 import { CAT, FPT, WPT } from '@/lib/constants'
 import { Icon, SubTabs, type CasaView } from '@/components/shell/Shell'
@@ -59,10 +60,10 @@ export function CasaScreen({ a }: { a: App }) {
           onToast={m=>showToast(m)} onError={(e,c)=>showError(toNinhoError(e,c))}/>
       :casaView==='compras'?<ShoppingTab householdId={householdId} me={me} names={names} items={casa.shop} stores={casa.shopStores} history={casa.shopHistory} state={casa.shopState} error={casa.shopError}
         setItems={casa.setShop} onReload={casa.reloadShopping} extras={casa.shopExtras} requireMe={requireMe} toast={(m,u)=>showToast(m,u)} fail={(e,r)=>showError(e,r)} onFinished={onShoppingFinished}/>
-      :casaView==='agenda'?<AgendaView available={ag.available} events={ag.events} maint={casa.maint} dogCare={dogCareAgenda} onOpenDogs={()=>go('caes')} today={today} names={names} sobrouOn={modulos.sobrou} sobrouUrl={ag.sobrouUrl}
+      :casaView==='agenda'?<>{modulos.sobrou&&<SobrouCard householdId={householdId} today={today} link={ag.sobrouUrl} onGuide={()=>{go('ajustes');setTimeout(()=>document.getElementById('sobrou-guia')?.scrollIntoView({behavior:'smooth',block:'start'}),400)}}/>}<AgendaView available={ag.available} events={ag.events} maint={casa.maint} dogCare={dogCareAgenda} onOpenDogs={()=>go('caes')} today={today} names={names} sobrouOn={modulos.sobrou} sobrouUrl={ag.sobrouUrl}
         onNew={k=>openModal('event',{event:null,kind:k})} onEdit={e=>openModal('event',{event:e,kind:e.kind})} onDone={eventDone} onPaid={billPaid}
         onOpenMaint={()=>goCasa('manutencao')} onSaveSobrou={saveSobrou}
-        footer={<AgendaCelular householdId={householdId} onToast={m=>showToast(m)} onError={m=>{setToast({kind:'err',msg:m});clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(null),6000)}}/>}/>
+        footer={<AgendaCelular householdId={householdId} onToast={m=>showToast(m)} onError={m=>{setToast({kind:'err',msg:m});clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(null),6000)}}/>}/></>
       :casaView==='rotinas'?<>
         <div className="sh"><div><h2>Rotinas</h2><p>Rotinas com passos: checklist, horário e rodízio (os hábitos ficam no Meu dia)</p></div></div>
         <RotinasPanel a={a}/>

@@ -68,8 +68,7 @@ const casaSub = async (pg, t) => { const g = /Despensa|Jantar|^Lista$/.test(t) ?
     await p.reload(); await p.waitForSelector('.pcard:not([data-hide="1"])'); await wait(1500)
     const row = p.locator('.tr:visible', { has: p.locator('.trt', { hasText: 'Faxina plano' }) }).first()
     check(/📅 hoje/.test(await row.innerText().catch(() => '')), 'a tarefa mostra "📅 hoje"')
-    const grp = await row.evaluate(el => { let n = el; while (n && !n.previousElementSibling?.classList?.contains('grp-h') && n.parentElement) n = n.parentElement; return document.body.innerText.includes('HOJE, A QUALQUER HORA') })
-    check(grp, 'e está em "Hoje, a qualquer hora"')
+    check(await row.evaluate(el => !!el.closest('.grp-agora')), 'e está em "Agora"')
   } else console.log('  (domingo: o plano é da próxima semana; a tarefa ainda não muda)')
   await b.close()
 

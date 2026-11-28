@@ -1,30 +1,26 @@
 'use client'
 // O que as telas mostram: ações rápidas, linhas de item, linha do tempo por pessoa e filtros das tarefas.
 // Parte do estado do app (ver components/app/useNinhoApp.tsx, que junta as partes na ordem).
-import { dowLabel } from '@/lib/planoSemana'
+import { useState } from 'react'
 import { EmptyNino } from '@/components/ui/Empty'
 import type { Dog, DogItem, DogRoutine, HItem, Task, Who } from '@/lib/types'
 import { SwipeRow } from '@/components/ui/Swipe'
-import { CAT, FPT, ROLE, WPT } from '@/lib/constants'
+import { CAT, FPT } from '@/lib/constants'
 import { type QuickAction } from '@/components/shell/Shell'
 import { dogKey } from '@/lib/rotation'
 import { hhmm } from '@/lib/dates'
 import { doneInPeriod, lastLabel, pausedToday } from '@/lib/frequency'
-import { isFixed } from '@/lib/rotation'
 import { whyLabel } from '@/lib/split'
-import { groupToday, isLate } from '@/lib/today'
-import { XPW } from '@/lib/xp'
+import { isLate, simpleGroups } from '@/lib/today'
+import { metaOf } from '@/lib/linha'
 import { completedByLabel } from '@/lib/completions'
 import { toNinhoError } from '@/lib/errors'
-import { canEarnOnTime, xpWithBonus } from '@/lib/gamification'
-import { Ring } from '@/components/ui/Ring'
 import { routineOnDay } from '@/lib/rotinas'
 import { dosesToday, type Dose } from '@/lib/meudia'
 import { buildTimeline } from '@/lib/timeline'
-import { DayTimeline } from '@/components/DayTimeline'
 import { type EventKind } from '@/lib/agenda'
 import { fmtClock, remainingMs } from '@/lib/sprint'
-import { firstName, initials, wCls, catIc } from '@/components/AppModals'
+import { firstName } from '@/components/AppModals'
 import type { AppCore } from './useAppCore'
 import type { Dia } from './useDia'
 import type { Tarefas } from './useTarefas'
@@ -34,7 +30,9 @@ import type { NosAcoes } from './useNosAcoes'
 import type { CasaAcoes } from './useCasaAcoes'
 
 export function useTelas(c:AppCore&Dia&Tarefas&RotinasSprint&CaesAcoes&NosAcoes&CasaAcoes){
-  const {modulos,SKIP_LABEL,pauseTask,skipDogs,unskipDogs,ag,busy,completeDog,dogs,en,fx,fxLive,go,goCasa,goMd,hItems,homeTasks,homeView,isPending,md,mdAdd,me,names,nowHM,openModal,ownerOfItem,ownerOfRoutine,ownerOfTask,person,plan,query,rn,rnRun,routineTurn,routines,setAskOpen,setDayOpen,setShowDone,setSprintOpen,settings,showDone,showError,showToast,sp,swapTask,taskFilter,tasks,today,toggleDogItem,toggleSurvival,toggleTask,unpauseTask,xpOfItem}=c
+  const {modulos,pickPerson,SKIP_LABEL,pauseTask,skipDogs,unskipDogs,ag,busy,completeDog,dogs,en,fx,fxLive,go,goCasa,goMd,hItems,homeTasks,homeView,isPending,md,mdAdd,me,names,nowHM,openModal,ownerOfItem,ownerOfRoutine,ownerOfTask,person,plan,query,rn,rnRun,routineTurn,routines,setAskOpen,setDayOpen,setShowDone,setSprintOpen,settings,showDone,showError,showToast,sp,swapTask,taskFilter,tasks,today,toggleDogItem,toggleSurvival,toggleTask,unpauseTask,xpOfItem}=c
+  // grupos recolhidos da lista do dia ("Mais tarde hoje", "Sem pressa"), por pessoa
+  const [openGrp,setOpenGrp]=useState<Record<string,boolean>>({})
   // ── AÇÕES RÁPIDAS (botão + no celular, "Ação rápida" no menu lateral) ──
   // módulos da casa (046): sem IA, sem os atalhos de IA; sem pets, sem o dos cães
   const AI_QA=new Set(['dia','pergunta','faxinao'])
@@ -74,66 +72,39 @@ export function useTelas(c:AppCore&Dia&Tarefas&RotinasSprint&CaesAcoes&NosAcoes&
     if(w?.why.kind==='day')return <span className="tag-day" title={whyLabel(w,names,today)}>↪ hoje com {firstName(names[w.who])}</span>
     return null
   }
+  // Linha da tarefa (F1): o nome e no máximo UMA informação; o resto fica no ⋯ e no deslizar
+  const metaLine=(m:ReturnType<typeof metaOf>,extra:React.ReactNode)=>(extra||m)&&<div className="trm">{extra||<span className={`tm tm-${m!.tone}`}>{m!.text}</span>}</div>
   const taskRow=(t:Task,o:{actions?:boolean,next?:boolean}={})=>{
     const actions=o.actions!==false
-    const other:Who=ownerOfTask(t)==='g'?'s':'g'
-    const late=isLate(t,nowHM)
+    const busy=isPending('task:'+t.id)
+    const hi:HItem={id:t.id,frequency:t.frequency,scheduled_time:t.scheduled_time,completed_today:t.completed_today,essential:t.essential,category:t.category,task:t}
+    const m=metaOf(hi,{nowHM,today,names,me,doneBy:t.completed_today?completedByLabel(t.completed_by_today,names):undefined})
     const row=(
-      <div className={`tr ${t.completed_today?'done':''} ${o.next?'next':''}`}>
-        <button className={`chk ${t.essential?'ess':''} ${isPending('task:'+t.id)?'busy':''}`} onClick={()=>toggleTask(t)} disabled={isPending('task:'+t.id)} aria-busy={isPending('task:'+t.id)} aria-label={t.completed_today?`Desmarcar ${t.title}`:`Concluir ${t.title}`}>✓</button>
+      <div className={`tr ${t.completed_today?'done':''}`}>
+        <button className={`chk ${t.essential?'ess':''} ${busy?'busy':''}`} onClick={()=>toggleTask(t)} disabled={busy} aria-busy={busy} aria-label={t.completed_today?`Desmarcar ${t.title}`:`Concluir ${t.title}`}>✓</button>
         <div className="trb" onClick={()=>toggleTask(t)}>
           <div className="trt">{t.title}</div>
-          <div className="trm">
-            <span title={CAT[t.category]}>{catIc(t.category)}</span>
-            {o.next&&<span className="tag-next">▸ próxima</span>}
-            {t.essential&&!t.completed_today&&<span className="tag-e" title="Essencial">●<span className="lg-only"> essencial</span></span>}
-            {t.planned_on&&t.frequency!=='daily'&&!t.completed_today&&<span className="tag-t tag-plan" title="Dia do plano da semana">📅 {t.planned_on===today?'hoje':dowLabel(t.planned_on)}</span>}{t.scheduled_time&&<span className={`tag-t ${late?'late':''}`} title={t.later?`Mais tarde, só hoje${t.later.orig?` (de sempre: ${t.later.orig})`:''}`:undefined}>⏰ {hhmm(t.scheduled_time)}{t.later&&<> · mais tarde</>}</span>}
-            {t.frequency!=='daily'&&<span><span className="lg-only">{FPT[t.frequency]}{!t.completed_today&&t.frequency!=='once'&&' · '}</span>{!t.completed_today&&t.frequency!=='once'&&lastLabel(t.prev_done||null,today)}</span>}
-            {!isFixed(t)&&<span className="tag-r" title="Rodízio: alterna entre vocês">↻<span className="lg-only"> rodízio</span></span>}
-            {t.completed_today&&<span className="tag-by" title="Quem concluiu">✓ {completedByLabel(t.completed_by_today,names)}</span>}
-            {t.priority==='alta'&&!t.completed_today&&<span className="tag-pri" title="Prioridade alta">↑<span className="lg-only"> alta</span></span>}
-            {!!t.checklist?.length&&<span className="tag-ck" title="Checklist">☑ {t.checklist.filter(c=>c.d).length}/{t.checklist.length}</span>}
-            {t.notes&&<span title={t.notes} aria-label="Tem observação">📝</span>}
-            {t.help_by&&!t.completed_today&&<span className="tag-help" title="Pedido de ajuda">🙋 {t.help_by===me?'você pediu ajuda':`${firstName(names[t.help_by])} pediu ajuda`}</span>}
-            {!t.completed_today&&dayTag(t.id)}
-          </div>
+          {metaLine(m,!t.completed_today?dayTag(t.id):null)}
         </div>
-        {canEarnOnTime(t,nowHM)
-          ?<span className={`xp xp-${wCls(t.weight)} bonus`} title={`Até ${hhmm(t.scheduled_time)}: XP ×1,5`}>+{xpWithBonus(XPW[t.weight],true)}⚡</span>
-          :<span className={`xp xp-${wCls(t.weight)}`} title={WPT[t.weight]}>+{XPW[t.weight]}</span>}
-        {actions&&late&&!t.skip&&SKIP_LABEL[t.frequency]&&<button className="nd-b" onClick={()=>pauseTask(t,'skip')} aria-label={`Não deu: ${t.title}`} title="Sai da lista de hoje, sem XP e sem quebrar a sequência">⤼ Não deu</button>}
-        {actions&&<button className="ib desk" onClick={()=>swapTask(t)} title={`Passar para ${firstName(names[other])}`} aria-label={`Passar para ${firstName(names[other])}`}>⇄</button>}
-        {actions&&<button className="ib desk" onClick={()=>openModal('task',t)} title="Editar" aria-label="Editar">✎</button>}
-        {actions&&!t.completed_today&&<button className="ib desk" onClick={()=>openModal('taskmenu',t)} title="Pular ou deixar para amanhã" aria-label={`Mais opções de ${t.title}`}>⏭</button>}
-        {actions&&<button className="ib mob" onClick={()=>openModal('taskmenu',t)} aria-label={`Opções de ${t.title}`}>⋯</button>}
+        {actions&&<button className="ib tr-more" onClick={()=>openModal('taskmenu',t)} aria-label={`Opções de ${t.title}`}>⋯</button>}
       </div>
     )
-    return actions?<SwipeRow key={t.id} onRight={()=>toggleTask(t)} onLeft={()=>openModal('taskmenu',t)} rightLabel={t.completed_today?'Desmarcar':'Concluir'} leftLabel="Opções" disabled={isPending('task:'+t.id)}>{row}</SwipeRow>:<div key={t.id}>{row}</div>
+    return actions?<SwipeRow key={t.id} onRight={()=>toggleTask(t)} onLeft={()=>openModal('taskmenu',t)} rightLabel={t.completed_today?'Desmarcar':'Concluir'} leftLabel="Opções" disabled={busy}>{row}</SwipeRow>:<div key={t.id}>{row}</div>
   }
   const dogItemRow=(it:DogItem,o:{next?:boolean}={})=>{
     const late=isLate(it,nowHM)
-    const multi=it.parts.length>1
     const busy=it.parts.some(p=>isPending('dog:'+p.r.id))
     const by=Array.from(new Set(it.parts.filter(p=>p.r.completed_today).map(p=>completedByLabel(p.r.completed_by_today,names)))).join(' e ')
+    const hi:HItem={id:'dog:'+it.key,frequency:it.frequency,scheduled_time:it.scheduled_time,completed_today:it.completed_today,essential:false,category:'dogs',dog:it}
+    const m=metaOf(hi,{nowHM,today,names,me,doneBy:it.completed_today?by:undefined})
     const row=(
-      <div className={`tr ${it.completed_today?'done':''} ${o.next?'next':''}`}>
+      <div className={`tr ${it.completed_today?'done':''}`}>
         <button className={`chk ${busy?'busy':''}`} disabled={busy} aria-busy={busy} onClick={()=>toggleDogItem(it)} aria-label={it.completed_today?`Desmarcar ${it.title}`:`Concluir ${it.title}`}>✓</button>
         <div className="trb" onClick={()=>toggleDogItem(it)}>
           <div className="trt">{it.title}</div>
-          <div className="trm">
-            <span>🐾 {it.parts.map(p=>p.dog.name+(multi&&p.r.completed_today&&!it.completed_today?' ✓':'')).join(', ')}</span>
-            {o.next&&<span className="tag-next">▸ próxima</span>}
-            {it.scheduled_time&&<span className={`tag-t ${late?'late':''}`}>⏰ {hhmm(it.scheduled_time)}</span>}
-            {it.frequency!=='daily'&&<span className="lg-only">{FPT[it.frequency]||it.frequency}</span>}
-            <span className="tag-r" title="Rotinas dos cães alternam entre vocês">↻<span className="lg-only"> rodízio</span></span>
-            {it.completed_today&&<span className="tag-by" title="Quem concluiu">✓ {by}</span>}
-            {!it.completed_today&&dayTag('dog:'+it.key)}
-          </div>
-        {late&&!it.completed_today&&<button className="nd-b" onClick={()=>skipDogs(it.parts.map(p=>p.r),it.title)} aria-label={`Não deu: ${it.title}`} title="Sai da lista de hoje, sem XP">⤼ Não deu</button>}
+          {metaLine(m,!it.completed_today?dayTag('dog:'+it.key):null)}
         </div>
-        {canEarnOnTime(it,nowHM)
-          ?<span className="xp xp-l bonus" title={`Até ${hhmm(it.scheduled_time)}: XP ×1,5`}>+{xpWithBonus(1,true)*it.parts.length}⚡</span>
-          :<span className="xp xp-l">+{it.parts.length}</span>}
+        {late&&!it.completed_today&&<button className="ib tr-more nd-b" onClick={()=>skipDogs(it.parts.map(p=>p.r),it.title)} aria-label={`Não deu: ${it.title}`} title="Não deu hoje: sai da lista, sem XP">⤼</button>}
       </div>
     )
     return <SwipeRow key={'dog:'+it.key} onRight={()=>toggleDogItem(it)} onLeft={()=>{if(!it.completed_today)skipDogs(it.parts.map(p=>p.r),it.title)}} rightLabel={it.completed_today?'Desmarcar':'Concluir'} leftLabel="Não deu" disabled={busy}>{row}</SwipeRow>
@@ -150,46 +121,39 @@ export function useTelas(c:AppCore&Dia&Tarefas&RotinasSprint&CaesAcoes&NosAcoes&
     const all=hItems.filter(i=>ownerOfItem(i)===who)
     const pend=all.filter(i=>!i.completed_today)
     const done=all.filter(i=>i.completed_today)
-    const pct=all.length?Math.round(done.length/all.length*100):0
-    const doneXP=done.reduce((s,i)=>s+xpOfItem(i),0)
-    const essLeft=pend.filter(i=>i.essential).length
+    const other:Who=who==='g'?'s':'g'
+    const mine=me===who
+    const groups=simpleGroups(pend,nowHM,today)
+    const agora=groups.find(g=>g.k==='agora')
     return(
-      <section key={who} id={me===who?'minhas':undefined} className="card pcard" data-hide={person!==who?'1':'0'}>
-        <div className="ph">
-          <div className={`av av-${who}`}>{initials(names[who])}</div>
-          <div style={{minWidth:0}}>
-            <div className="pname">{names[who]}{me===who&&<span className="you" title="Quem está usando este aparelho">você</span>}</div>
-            <div className="prole">{ROLE[who]}{essLeft>0&&<> · <span style={{color:'var(--cor)'}}>{essLeft} essencia{essLeft>1?'is':'l'}</span></>}</div>
-          </div>
-          <Ring pct={pct} color={who==='g'?'var(--green)':'var(--pur)'} label={`${done.length}/${all.length}`}/>
+      <section key={who} id={mine?'minhas':undefined} className="card pcard" data-hide={person!==who?'1':'0'} aria-labelledby={`pc-${who}`}>
+        <div className="ph2">
+          <h2 id={`pc-${who}`}>{mine?'Sua lista':`Lista ${who==='g'?'da':'da'} ${firstName(names[who])}`}</h2>
+          <span className="mono ph2-n">{done.length}/{all.length}</span>
+          {!modulos.solo&&<button className="lnk-inline ph2-sw" onClick={()=>pickPerson(other)}>{other===me?'Ver a sua':`Ver a de ${firstName(names[other])}`} →</button>}
         </div>
         {all.length===0?(homeTasks.some(t=>ownerOfTask(t)===who)||dogs.length>0?(
-          <div className="alldone">🎉 Nada pendente para hoje<small>As tarefas do período já estão em dia</small></div>
+          <div className="alldone">🎉 Nada para hoje<small>O que é do período já está em dia</small></div>
         ):(
           <div className="empty"><EmptyNino icon="📋"/>{who==='g'?'Nenhuma tarefa ainda':'Nenhuma tarefa atribuída'}
             <div><button className="btn btn-s" onClick={()=>goCasa('sugestoes')}>✦ Ver sugestões</button></div>
           </div>
         )):<>
-          {homeView==='tempo'?<DayTimeline tl={timelineOf(who,all)} nowHM={nowHM} busy={e=>e.item?(e.item.task?isPending('task:'+e.item.task.id):e.item.dog!.parts.some(x=>isPending('dog:'+x.r.id))):false}
-            onItem={i=>i.task?toggleTask(i.task):toggleDogItem(i.dog!)} onDose={toggleDose} onRoutine={()=>go('rotinas')} onAgenda={()=>goCasa('agenda')}/>:<>
-          {pend.length===0&&<div className="alldone">🎉 Tudo feito por hoje!<small>+{doneXP} XP conquistados</small></div>}
-          {(()=>{
-            const groups=groupToday(pend,nowHM,today)
-            const nextId=groups.find(g=>['morning','afternoon','night'].includes(g.k))?.items[0]?.id
-            return groups.map(g=>(
-              <div key={g.k}>
-                <div className={`cdiv ${g.k==='late'?'late':''}`}>{g.label}<span className="n">{g.items.length}</span></div>
-                {g.items.map(i=>itemRow(i,{next:i.id===nextId}))}
-              </div>
-            ))
-          })()}
+          {pend.length===0&&<div className="alldone">🎉 Tudo feito por hoje!</div>}
+          {pend.length>0&&!agora&&<div className="calm">Nada para agora. 🌿</div>}
+          {agora&&<div className="grp-agora">{agora.items.map(i=>itemRow(i))}</div>}
+          {groups.filter(g=>g.k!=='agora').map(g=>{const key=`${who}:${g.k}`,open=!!openGrp[key];return(
+            <div key={g.k}>
+              <button className="dtog" onClick={()=>setOpenGrp(p=>({...p,[key]:!p[key]}))} aria-expanded={open}>
+                <span style={{width:12}}>{open?'▾':'▸'}</span>{g.label} ({g.items.length})
+              </button>
+              {open&&g.items.map(i=>itemRow(i))}
+            </div>)})}
           {done.length>0&&<>
             <button className="dtog" onClick={()=>setShowDone(p=>({...p,[who]:!p[who]}))} aria-expanded={showDone[who]}>
-              <span style={{width:12}}>{showDone[who]?'▾':'▸'}</span>Concluídas ({done.length})
-              <span className="mono" style={{marginLeft:'auto',color:'var(--green)',fontSize:12}}>+{doneXP} XP</span>
+              <span style={{width:12}}>{showDone[who]?'▾':'▸'}</span>Feitas ({done.length})
             </button>
             {showDone[who]&&done.map(i=>itemRow(i,{actions:false}))}
-          </>}
           </>}
           {(()=>{const paused=homeTasks.filter(t=>pausedToday(t,today)&&ownerOfTask(t)===who)
             // rotinas dos cães puladas hoje (as mesmas de vários cães viram uma linha)

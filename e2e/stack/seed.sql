@@ -40,3 +40,6 @@ do $$ begin
     update public.households set features = '{"ia": true, "sobrou": true, "pets": true}' where id = '11111111-1111-1111-1111-111111111111';
   end if;
 end $$;
+
+-- a casa de teste já passou pela configuração inicial (os testes que querem a configuração criam outra casa)
+insert into public.household_setup (household_id, completed_at, completed_by) values ('11111111-1111-1111-1111-111111111111', now(), 'g') on conflict do nothing;

@@ -39,7 +39,9 @@ const laterAt = (hm, min) => { const n = Math.ceil((toMin(hm) + min) / 5) * 5; r
   await p.fill('#lg-email', 'giovanna@ninho.test'); await p.fill('#lg-pw', 'senha-gio-123'); await p.locator('.lg-b').click()
   await p.waitForSelector('.pcard:not([data-hide="1"])'); await wait(1500)
   const row = t => p.locator('.tr:visible', { has: p.locator('.trt', { hasText: t }) })
-  const menu = async t => { await row(t).first().locator('.ib.mob').click(); await wait(500) }
+  // a lista do Início recolhe "Mais tarde hoje" e "Sem pressa": abre antes de procurar a tarefa
+  const openGroups = async () => { for (const b of await p.locator('.pcard:not([data-hide="1"]) .dtog[aria-expanded="false"]').all()) await b.click().catch(() => {}); await wait(300) }
+  const menu = async t => { if (!await row(t).count()) await openGroups(); await row(t).first().locator('.tr-more').click(); await wait(500) }
   const nowHM = await p.evaluate(() => new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()))
 
   console.log('1. Mais tarde no app')
@@ -62,7 +64,8 @@ const laterAt = (hm, min) => { const n = Math.ceil((toMin(hm) + min) / 5) * 5; r
     check(sql(`select at::text || '/' || by_who from task_later where task_id='${T1}' and date='${TODAY}'`) === `${h1}:00/g`, `grava o horário de hoje (${h1}), por Giovanna`)
     check(sql(`select scheduled_time::text from tasks where id='${T1}'`).slice(0, 5) === '23:50', 'o horário de sempre não muda')
   }
-  const tag = await row('Varal teste').first().locator('.tag-t').innerText().catch(() => '')
+  if (!await row('Varal teste').count()) await openGroups()
+  const tag = await row('Varal teste').first().locator('.tm').innerText().catch(() => '')
   check(/mais tarde/.test(tag), 'a linha mostra "mais tarde" · ' + tag)
   await row('Varal teste').first().screenshot({ path: S + '/02-linha.png' })
 
@@ -77,7 +80,7 @@ const laterAt = (hm, min) => { const n = Math.ceil((toMin(hm) + min) / 5) * 5; r
   await menu('Varal teste')
   await p.locator('.modal .btn', { hasText: 'Voltar para as 23:50' }).click(); await wait(1500)
   check(sql(`select count(*) from task_later where task_id='${T1}'`) === '0', '↩ Voltar apaga o "mais tarde"')
-  check(!/mais tarde/.test(await row('Varal teste').first().locator('.tag-t').innerText().catch(() => '')), 'e a linha volta ao normal')
+  check(!/mais tarde/.test(await row('Varal teste').first().locator('.tm').innerText().catch(() => '')), 'e a linha volta ao normal')
 
   console.log('4. Horário de costume no ⋯')
   await menu('Lixo teste')

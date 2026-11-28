@@ -1,6 +1,11 @@
 'use client'
 // Nós: semana, desafios, álbum, histórico, presentes e equilíbrio.
 // O estado e as ações vêm de useNinhoApp (components/app/useNinhoApp.tsx).
+import { WeekStrip } from '@/components/inicio/WeekStrip'
+import { CheckinCard } from '@/components/inicio/CheckinCard'
+import { weekPriorities } from '@/lib/reuniao'
+import { MascoteCard } from '@/components/Mascote'
+import { StuckCard } from '@/components/nos/Esquecidas'
 import { ENERGY } from '@/lib/constants'
 import { SubTabs } from '@/components/shell/Shell'
 import { addDays, fmtDate } from '@/lib/dates'
@@ -22,7 +27,7 @@ import { firstName } from '@/components/AppModals'
 import type { App } from '@/components/app/useNinhoApp'
 
 export function NosScreen({ a }: { a: App }) {
-  const { modulos, act, activeChs, ag, agenda, allRoutines, autoDistribute, balanced, casa, challenge, challengeStatus, createChallenge, cx, deleteChallenge, dogs, en, gP, gS, game, go, goCasa, historyData, historyError, householdId, isPending, lastMeeting, loadHistory, lv, markChallenge, maxHist, me, names, nos, nosTl, nosView, onAlbumError, openModal, rot, rotCount, routines, sS, saveSplit, setEnergy, setNosView, setToast, settings, showError, showToast, tasks, thisMeeting, thisMeetingRow, toastTimer, today, together, toggleAgreement, toggleSurvival, weekStart, xp, xpPct } = a
+  const { mascot, saveCheckin, weekInfo, week, stuckTasks, adjustForgot, ajusteNotNow, modulos, act, activeChs, ag, agenda, allRoutines, autoDistribute, balanced, casa, challenge, challengeStatus, createChallenge, cx, deleteChallenge, dogs, en, gP, gS, game, go, goCasa, historyData, historyError, householdId, isPending, lastMeeting, loadHistory, lv, markChallenge, maxHist, me, names, nos, nosTl, nosView, onAlbumError, openModal, rot, rotCount, routines, sS, saveSplit, setEnergy, setNosView, setToast, settings, showError, showToast, tasks, thisMeeting, thisMeetingRow, toastTimer, today, together, toggleAgreement, toggleSurvival, weekStart, xp, xpPct } = a
   return (
     <div className="scr">
       <div className="sh">
@@ -40,12 +45,25 @@ export function NosScreen({ a }: { a: App }) {
       })()}
       {nosView==='semana'&&<div className="wgrid">
         <div className="col">
+          {/* vindos do Início (F1): como está a semana, prioridades e check-in */}
+          <button className={`card semana-row ${settings.survival?'surv':''}`} onClick={()=>openModal('energy')}>
+            <span className="semana-ic" aria-hidden="true">{settings.survival?'🛡':en.ic}</span>
+            <span><b>Como está a semana</b><small>{settings.survival?'Modo sobrevivência: só o essencial':en.l}</small></span>
+            <span className="chev" aria-hidden="true">›</span>
+          </button>
+          {(()=>{const pr=weekPriorities(nos.meetings,weekStart);return pr&&<section className="card prio" aria-labelledby="prio-h">
+            <div className="slbl" id="prio-h">🎯 Prioridades da semana</div>
+            <ol className="prio-l">{pr.list.map((p,i)=><li key={i}>{p}</li>)}</ol>
+          </section>})()}
+          {week.available&&me&&<CheckinCard me={me} names={names} today={week.checkins.filter(c=>c.date===today)} onSave={saveCheckin}/>}
           <TogetherCard {...together} xp={game.scores.g.xp+game.scores.s.xp} streak={nos.available?bothCheckinStreak(nos.facts.checkins,today):0} meetingDone={!!thisMeeting&&!!(thisMeeting.what_worked||thisMeeting.wins||thisMeeting.adjustments||(thisMeeting.agreements||[]).length)} onOpenMeeting={()=>openModal('meeting')}/>
           <BalanceCard names={names} thisWeek={weekBalance({tasks,dogs,meals:cx.meals,events:ag.events,anyDay:today,today})} lastWeek={weekBalance({tasks,dogs,meals:cx.meals,events:ag.events,anyDay:addDays(today,-7),today})}/>
           {nos.available&&me&&<DayNoteCard me={me} names={names} today={today} rows={nos.checkins} onSave={v=>nosApi.saveDayNote(householdId,today,me,v).then(()=>nos.reload()).then(()=>showToast('Registro salvo 📝')).catch(e=>{showError(toNinhoError(e,'salvar registro do dia'));throw e})}/>}
           {!nos.available&&nos.ready&&<div className="card empty"><span className="empty-icon">🤝</span>Registro do dia, desafios em dupla e combinados precisam da atualização do banco (migration 022).{nos.reason&&<div className="row-s" style={{marginTop:6}}>Detalhe: {nos.reason}</div>}</div>}
         </div>
         <div className="col">
+          <MascoteCard say={mascot} today={today}/>
+          {stuckTasks.length>0&&<StuckCard task={stuckTasks[0]} more={stuckTasks.length-1} names={names} onAdjust={adjustForgot} onLater={()=>ajusteNotNow(stuckTasks[0])}/>}
           {nos.available&&((thisMeetingRow?.agreements||[]).length>0||(lastMeeting?.agreements||[]).length>0)&&<section className="card" aria-labelledby="ag-h">
             <div className="slbl" id="ag-h">Combinados {(thisMeetingRow?.agreements||[]).length>0?'desta semana':lastMeeting?.agreements?.length?'da semana passada':''}</div>
             {(()=>{const ws=(thisMeetingRow?.agreements||[]).length?weekStart:addDays(weekStart,-7);const list=(thisMeetingRow?.agreements||[]).length?thisMeetingRow!.agreements:(lastMeeting?.agreements||[])
@@ -109,6 +127,7 @@ export function NosScreen({ a }: { a: App }) {
       {nosView==='presentes'&&(me?<div className="narrow"><GiftsView householdId={householdId} me={me} names={names} today={today} onToast={m=>showToast(m)}
         onError={m=>{setToast({kind:'err',msg:m});clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(null),6000)}}/></div>
         :<div className="card empty"><span className="empty-icon">🎁</span>Escolha quem está usando este aparelho para ver a sua lista de presentes.</div>)}
+      {nosView==='semana'&&week.available&&<WeekStrip days={weekInfo} names={names}/>}
       {nosView==='equilibrio'&&<div className="wgrid">
         <div className="col">
           <div className="card">

@@ -49,7 +49,7 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   await p.locator('.onb .btn', { hasText: 'Ir para o Início' }).click(); await wait(1500)
 
   console.log('4. Início de 1 pessoa')
-  check(await p.locator('.seg').count() === 0, 'sem a troca entre as duas pessoas')
+  check(await p.locator('.ph2-sw').count() === 0, 'sem a troca entre as duas pessoas')
   check(await p.locator('.pcard').count() === 1, 'uma coluna só')
   await p.screenshot({ path: S + '/03-inicio-solo.png' })
   await p.locator('.bnb', { hasText: 'Nós' }).click(); await wait(700)
@@ -84,7 +84,7 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   await q.waitForSelector('.pcard:not([data-hide="1"])', { timeout: 20000 }); await wait(1500)
   check(sql(`select who from household_members m join auth.users u on u.id=m.user_id where u.email='bia@cadastro-e2e.test'`) === 's', 'Bia entrou na casa da Ana, como a segunda pessoa')
   check(sql(`select features->>'solo' from households where id='${H}'`) === 'false', 'a casa passou a ser de 2 pessoas')
-  check(await q.locator('.seg').count() === 1, 'Início com as duas pessoas')
+  check(/Ver a de Ana/.test(await q.locator('.pcard:not([data-hide="1"]) .ph2-sw').innerText().catch(() => '')), 'Início com as duas pessoas (ver a lista da Ana)')
   await q.screenshot({ path: S + '/06-bia-inicio.png' })
   await c2.close()
 

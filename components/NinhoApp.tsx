@@ -71,10 +71,8 @@ export default function NinhoApp({householdId,account}:{householdId:string,accou
         <div className="top-in">
           <button className="logo mob-only" onClick={()=>go('inicio')} aria-label="Ninho, ir para o Início">Ni<span>nho</span></button>
           <div className="status">
-            <button className={`chip ${en.cls}`} onClick={()=>openModal('energy')} title="Energia da semana">{en.ic} <span className="chip-hide">{en.short}</span></button>
-            {settings.survival&&<button className="chip coral" onClick={toggleSurvival} title="Modo sobrevivência ativo">🛡</button>}
-            <span className="chip chip-hide">Nv{lv.l} · {xp} XP</span>
-            <span className="chip amber" title={`${streak} dias seguidos`}>🔥 {streak}</span>
+            {/* topo enxuto (F1): busca e perfil; a semana fica em Nós, nível e sequência em Nós › Histórico */}
+            {settings.survival&&<button className="chip coral" onClick={()=>{go('nos')}} title="Modo sobrevivência ativo (Nós › Semana)">🛡 <span className="chip-hide">Sobrevivência</span></button>}
             <button className="ib top-search" onClick={()=>setBusca(true)} aria-label="Buscar no Ninho" title="Buscar (Ctrl+K)">🔍</button>
             <button className={`av av-${me||'g'} top-prof mob-only`} onClick={()=>go('ajustes')} aria-label="Perfil e ajustes">{initials(names[me||'g'])}</button>
           </div>

@@ -1,4 +1,4 @@
-// D2: modo foco no Início (só o que é meu agora, com ✓ grande) e histórico visual em Nós
+// D2/F1: o "Agora" da sua lista (atrasadas antes das essenciais, só o que é seu) e histórico visual em Nós
 // (mapa de calor do mês por pessoa e sequências das tarefas), no celular e no computador, com axe.
 const { chromium } = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright')
 const { execSync } = require('child_process')
@@ -36,28 +36,22 @@ const axe = async (p, sel) => { await p.addScriptTag({ content: AXE }); return p
     await p.fill('#lg-email', 'giovanna@ninho.test'); await p.fill('#lg-pw', 'senha-gio-123'); await p.locator('.lg-b').click()
     await p.waitForSelector('.pcard:not([data-hide="1"])'); await wait(1500)
 
-    console.log('1. Modo foco')
-    await p.locator('.foco-b').click(); await wait(700)
-    const sheet = p.locator('.modal', { hasText: 'Foco' })
-    const titles = await sheet.locator('.foco-t b').allInnerTexts()
-    // no computador a atrasada já foi concluída (no celular, logo abaixo): a essencial vem primeiro
-    // as atrasadas vêm antes das essenciais (o banco de teste tem outras, como a ração dos cães)
+    console.log('1. "Agora" na sua lista (o antigo Foco)')
+    const agora = p.locator('.pcard:not([data-hide="1"]) .grp-agora')
+    const titles = await agora.locator('.trt').allInnerTexts()
+    // no computador a atrasada já foi concluída (no celular, logo abaixo)
     const iA = titles.indexOf('Atrasada foco'), iE = titles.indexOf('Essencial foco')
     check(label === 'cel' ? iA >= 0 && iE > iA : iA < 0 && iE >= 0,
       (label === 'cel' ? 'atrasada antes da essencial: ' : 'feita no celular não aparece; a essencial sim: ') + titles.join(' · '))
     check(!titles.includes('Regar sequência'), 'não mostra o que é da outra')
-    check(label === 'pc' || /⚠ atrasada/.test(await sheet.locator('.foco-i', { hasText: 'Atrasada foco' }).innerText()), 'diz por que está ali')
-    const box = await sheet.locator('.foco-chk').first().boundingBox()
-    check(box && box.width >= 44 && box.height >= 44, `✓ grande (${box && Math.round(box.width)}px)`)
-    const v1 = await axe(p, '.modal'); check(v1.length === 0, 'axe sem problemas no foco' + (v1.length ? ': ' + v1.join(', ') : ''))
-    await p.screenshot({ path: `${S}/${label}-01-foco.png` })
+    check(label === 'pc' || /atrasada/.test(await agora.locator('.tr', { hasText: 'Atrasada foco' }).innerText()), 'diz por que está ali (atrasada)')
+    const v1 = await axe(p, '.pcard:not([data-hide="1"])'); check(v1.length === 0, 'axe sem problemas na lista' + (v1.length ? ': ' + v1.join(', ') : ''))
+    await p.screenshot({ path: `${S}/${label}-01-agora.png` })
     if (label === 'cel') {
-      await sheet.locator('.foco-i', { hasText: 'Atrasada foco' }).locator('.foco-chk').click(); await wait(1500)
+      await agora.locator('.tr', { hasText: 'Atrasada foco' }).locator('.chk').click(); await wait(1500)
       check(sql(`select completed_by from task_completions where task_id='${F1}' and date='${TODAY}'`) === 'g', '✓ conclui ali mesmo, como Giovanna')
-      check(!(await sheet.locator('.foco-t b').allInnerTexts()).includes('Atrasada foco'), 'e sai da lista do foco')
+      check(!(await agora.locator('.trt').allInnerTexts()).includes('Atrasada foco'), 'e sai do "Agora"')
     }
-    await sheet.locator('.btn', { hasText: 'Sair do foco' }).click(); await wait(500)
-    check(await p.locator('.modal', { hasText: 'Foco' }).count() === 0, '"Sair do foco" volta ao Início')
 
     console.log('2. Histórico visual')
     await p.locator(mob ? '.bnb' : '.snav-i', { hasText: 'Nós' }).first().click(); await wait(800)

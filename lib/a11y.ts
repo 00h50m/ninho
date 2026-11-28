@@ -6,10 +6,10 @@ export type TextSize = 'md' | 'lg' | 'xl'
 export const TEXT_SIZES: Array<[TextSize, string, number]> = [['md', 'Normal', 1], ['lg', 'Grande', 1.12], ['xl', 'Maior', 1.25]]
 
 /** Cartões do Início que a pessoa pode esconder (neste aparelho). */
+// Início (F1): a faixa da casa e os avisos que dá para esconder
 export const HOME_CARDS: Array<[string, string]> = [
-  ['mascote', 'Nino, o mascote'], ['resumo', 'Resumo do dia (números)'], ['semana', 'A semana'], ['prioridades', 'Prioridades da semana (da reunião)'], ['ajuste', 'Sugestão de ajuste (tarefa esquecida)'], ['checkin', 'Check-in'], ['meudia', 'Meu dia'],
-  ['rotina', 'Rotina agora'], ['caes', 'Cães hoje'], ['agenda', 'Agenda'], ['jantar', 'Jantar de hoje e despensa'], ['manutencao', 'Manutenção'],
-  ['compras', 'Lista de compras'], ['sobrou', 'Sobrou! (finanças do mês)'], ['atalhos', 'Atalhos'],
+  ['compras', 'Lista de compras'], ['jantar', 'Jantar de hoje'], ['agenda', 'Agenda'], ['caes', 'Cães hoje'],
+  ['manutencao', 'Aviso de manutenção'], ['rotina', 'Rotina com passos na hora'],
 ]
 
 export interface A11yPrefs {

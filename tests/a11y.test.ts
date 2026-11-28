@@ -7,8 +7,8 @@ const mem = (init?: string) => { const m = new Map<string, string>(); if (init) 
 describe('preferências de conforto', () => {
   it('sem nada salvo: padrão', () => expect(readA11y(mem())).toEqual(DEFAULT_A11Y))
   it('valores estranhos voltam ao padrão', () => {
-    const p = readA11y(mem(JSON.stringify({ size: 'gigante', contrast: 'sim', motion: 'x', lightTheme: 'roxo', hidden: ['checkin', 'nada'], setupSnooze: 'amanhã' })))
-    expect(p).toEqual({ ...DEFAULT_A11Y, hidden: ['checkin'] })
+    const p = readA11y(mem(JSON.stringify({ size: 'gigante', contrast: 'sim', motion: 'x', lightTheme: 'roxo', hidden: ['agenda', 'nada'], setupSnooze: 'amanhã' })))
+    expect(p).toEqual({ ...DEFAULT_A11Y, hidden: ['agenda'] })
     expect(readA11y(mem('{quebrado'))).toEqual(DEFAULT_A11Y)
   })
   it('salva e lê de volta', () => {

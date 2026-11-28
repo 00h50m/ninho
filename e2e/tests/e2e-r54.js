@@ -65,6 +65,7 @@ const sent = async (chat, prefix) => (await tgCalls()).filter(c => c.method === 
   await p.goto(APP); await p.waitForSelector('#lg-email')
   await p.fill('#lg-email', 'giovanna@ninho.test'); await p.fill('#lg-pw', 'senha-gio-123'); await p.locator('.lg-b').click()
   await p.waitForSelector('.pcard', { timeout: 20000 }); await wait(1500)
+  await p.locator('#novidades .news-1b').click(); await wait(400)
   const news = p.locator('#novidades')
   check(await news.count() === 1 && /Mais tarde/.test(await news.innerText()) && /Foco/.test(await news.innerText()), '"O que mudou" conta as novidades')
   await news.screenshot({ path: S + '/01-novidades.png' })

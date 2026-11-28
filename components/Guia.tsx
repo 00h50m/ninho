@@ -17,11 +17,18 @@ const NEWS: ReactNode[] = [
   <>Em <b>Nós › Histórico</b>: o mapa do mês de cada uma e as sequências das tarefas.</>,
 ]
 
-export function NewsCard({ onGuide }: { onGuide: () => void }) {
-  const [show, setShow] = useState(false)
+export function NewsCard({ onGuide, compact }: { onGuide: () => void, compact?: boolean }) {
+  const [show, setShow] = useState(false), [open, setOpen] = useState(!compact)
   useEffect(() => { try { setShow(localStorage.getItem(NEWS_KEY) !== NEWS_VERSION) } catch { /* sem armazenamento: não mostra */ } }, [])
   if (!show) return null
   const close = () => { setShow(false); try { localStorage.setItem(NEWS_KEY, NEWS_VERSION) } catch { /* ok */ } }
+  // no Início (F1): uma linha só; abre a lista ao tocar
+  if (!open) return (
+    <div className="news-1" id="novidades">
+      <button className="news-1b" onClick={() => setOpen(true)}>✨ <b>Novidades no Ninho</b> · ver o que mudou</button>
+      <button className="ib" onClick={close} aria-label="Dispensar as novidades">✕</button>
+    </div>
+  )
   return (
     <section className="card news" id="novidades" aria-labelledby="news-h">
       <div className="slbl" id="news-h">✨ O que mudou no Ninho</div>
