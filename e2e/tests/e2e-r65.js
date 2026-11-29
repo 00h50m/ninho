@@ -53,6 +53,13 @@ const axe = async (p, sel) => { await p.addScriptTag({ content: AXE }); return p
     check(/Semana de \d\d\/\d\d/.test(await p.locator('.pn-tip').innerText()), 'tocar numa semana mostra os números dela')
     await p.screenshot({ path: `${S}/${label}-mes.png`, fullPage: true })
 
+    console.log('Conquistas no Painel')
+    check(await p.locator('#pn-conq').count() === 1 && /\d+\s*XP/.test(await p.locator('section:has(#pn-nivel)').innerText()), 'seção Conquistas com o nível e o XP')
+    check(await p.locator('section:has(#pn-nivel) [role=progressbar]').count() === 1, 'barra até o próximo nível')
+    check(await p.locator('#tstk-h').count() === 1, 'as sequências das tarefas no Painel')
+    const main = await p.locator('main').innerText()
+    check(/Sequências/i.test(main) && /Conquistas/.test(main), 'sequências e conquistas no Painel')
+
     await p.locator('.pn-per .subtab', { hasText: 'Semana' }).click(); await wait(300)
     check(/esta semana/.test(await p.locator('#pn-div').locator('..').innerText()), 'Semana troca o período')
     const tk = await p.locator('.pn-kpi').first().locator('b').innerText()
@@ -60,6 +67,9 @@ const axe = async (p, sel) => { await p.addScriptTag({ content: AXE }); return p
     const v = await axe(p, 'main'); check(v.length === 0, 'axe sem problemas' + (v.length ? ': ' + v.join(', ') : ''))
     check(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), 'sem rolagem lateral')
     await p.screenshot({ path: `${S}/${label}-semana.png`, fullPage: true })
+    await p.locator(mob ? '.bnb' : '.snav-i', { hasText: 'Nós' }).first().click(); await wait(900)
+    await p.locator('.subtab', { hasText: 'Histórico' }).first().click(); await wait(1200)
+    check(await p.locator('#tstk-h').count() === 0 && !/Nível do casal/.test(await p.locator('main').innerText()), 'Nós › Histórico sem a parte de jogo (não aparece em dois lugares)')
     await ctx.close()
   }
   check(errs.length === 0, 'sem erros de JavaScript' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''))

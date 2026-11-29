@@ -14,7 +14,7 @@ const NEWS: ReactNode[] = [
   <><b>🎯 Foco</b> ao lado de “Para agora”: só o que é seu agora, em tela cheia.</>,
   <><b>🗓 Plano da semana</b>: no domingo o Ninho distribui faxina, lavanderia e mercado pelos dias mais leves; vocês aprovam com um toque.</>,
   <><b>🍲 Jantar → 🛒</b>: ao planejar o jantar, o que falta (e não está na despensa) vai sozinho para a lista.</>,
-  <>Em <b>Nós › Histórico</b>: o mapa do mês de cada uma e as sequências das tarefas.</>,
+  <>No <b>Painel</b>: os números da casa e, embaixo, as Conquistas (nível, sequências e conquistas).</>,
 ]
 
 export function NewsCard({ onGuide, compact }: { onGuide: () => void, compact?: boolean }) {
@@ -51,6 +51,7 @@ export function GuideContent({ names }: { names: Names }) {
         <li><b>🏡 Casa:</b> Tarefas (e Rotinas) · Compras (Lista, Despensa e Jantar) · Agenda · Mais (Manutenção, Faxinão e Sugestões).</li>
         <li><b>🐾 Cães:</b> rotinas, escala, saúde, ração e filhote.</li>
         <li><b>💛 Nós:</b> Semana (Resumo e Equilíbrio) · Juntas (Desafios, Álbum e Presentes) · Histórico.</li>
+        <li><b>📊 Painel:</b> os números da semana ou do mês (tarefas, divisão, cômodos, compras e contas) e as Conquistas: nível da casa, sequências, conquistas e as tarefas em sequência (“Regar: 12 dias seguidos”).</li>
         <li><b>⚙️ Ajustes</b> (na sua inicial, no topo): aparência, cartões do Início, notificações, Telegram, conta e ajustes da casa.</li>
         <li><b>+</b> (botão redondo): os 4 atalhos mais usados no topo e o resto em seções. <b>🔍</b> busca tarefas, compras, agenda e também abre funções.</li>
       </ul>
@@ -108,7 +109,7 @@ export function GuideContent({ names }: { names: Names }) {
     <details><summary>💛 Nós</summary><div className="gb">
       <ul>
         <li><b>Reunião semanal:</b> 15 minutos, sem cobranças. A pauta traz a semana e o que ficou para trás, com ajuste de um toque.</li>
-        <li><b>Juntas:</b> desafios em dupla, álbum e presentes. <b>Histórico:</b> mapa do mês de cada uma (dia a dia), retrospectiva com gráficos, sequências das tarefas (“Regar: 12 dias seguidos”), linha do tempo e conquistas.</li>
+        <li><b>Juntas:</b> desafios em dupla, álbum e presentes. <b>Histórico:</b> mapa do mês de cada uma (dia a dia), retrospectiva com gráficos, e linha do tempo.</li>
       </ul>
     </div></details>
     <details><summary>🌤 Como está a semana</summary><div className="gb">

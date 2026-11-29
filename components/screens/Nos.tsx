@@ -9,12 +9,9 @@ import { StuckCard } from '@/components/nos/Esquecidas'
 import { ENERGY } from '@/lib/constants'
 import { SubTabs } from '@/components/shell/Shell'
 import { addDays, fmtDate } from '@/lib/dates'
-import { LEVELS } from '@/lib/xp'
 import { toNinhoError } from '@/lib/errors'
-import { StreaksCard } from '@/components/gamification/StreaksCard'
 import { RetroCard } from '@/components/nos/Retro'
-import { HeatCard, TaskStreaksCard } from '@/components/nos/Calor'
-import { Achievements } from '@/components/gamification/Achievements'
+import { HeatCard } from '@/components/nos/Calor'
 import { BalanceCard } from '@/components/nos/Balanco'
 import { AlbumView } from '@/components/nos/Album'
 import { weekBalance } from '@/lib/balanco'
@@ -27,7 +24,7 @@ import { firstName } from '@/components/AppModals'
 import type { App } from '@/components/app/useNinhoApp'
 
 export function NosScreen({ a }: { a: App }) {
-  const { mascot, saveCheckin, weekInfo, week, stuckTasks, adjustForgot, ajusteNotNow, modulos, act, activeChs, ag, agenda, allRoutines, autoDistribute, balanced, casa, challenge, challengeStatus, createChallenge, cx, deleteChallenge, dogs, en, gP, gS, game, go, goCasa, historyData, historyError, householdId, isPending, lastMeeting, loadHistory, lv, markChallenge, maxHist, me, names, nos, nosTl, nosView, onAlbumError, openModal, rot, rotCount, routines, sS, saveSplit, setEnergy, setNosView, setToast, settings, showError, showToast, tasks, thisMeeting, thisMeetingRow, toastTimer, today, together, toggleAgreement, toggleSurvival, weekStart, xp, xpPct } = a
+  const { mascot, saveCheckin, weekInfo, week, stuckTasks, adjustForgot, ajusteNotNow, modulos, act, activeChs, ag, agenda, allRoutines, autoDistribute, balanced, casa, challenge, challengeStatus, createChallenge, cx, deleteChallenge, dogs, en, gP, gS, game, go, goCasa, historyData, historyError, householdId, isPending, lastMeeting, loadHistory, markChallenge, maxHist, me, names, nos, nosTl, nosView, onAlbumError, openModal, rot, rotCount, routines, sS, saveSplit, setEnergy, setNosView, setToast, settings, showError, showToast, tasks, thisMeeting, thisMeetingRow, toastTimer, today, together, toggleAgreement, toggleSurvival, weekStart } = a
   return (
     <div className="scr">
       <div className="sh">
@@ -119,9 +116,6 @@ export function NosScreen({ a }: { a: App }) {
           {nos.available&&<TimelineCard items={nosTl}/>}
           <HeatCard tasks={tasks} dogs={dogs} today={today} names={names}/>
           <RetroCard tasks={tasks} dogs={dogs} today={today} names={names}/>
-          <TaskStreaksCard tasks={tasks} today={today}/>
-          <StreaksCard streaks={game.streaks} names={names} me={me}/>
-          <Achievements stats={game.stats} names={names} me={me}/>
         </div>
       </div>}
       {nosView==='presentes'&&(me?<div className="narrow"><GiftsView householdId={householdId} me={me} names={names} today={today} onToast={m=>showToast(m)}
@@ -167,16 +161,6 @@ export function NosScreen({ a }: { a: App }) {
               <div><div className="row-t">🛡 Modo sobrevivência</div><div className="row-s">Mostra só as tarefas essenciais em Hoje</div></div>
               <button className={`switch ${settings.survival?'on':''}`} onClick={toggleSurvival} role="switch" aria-checked={settings.survival} aria-label="Modo sobrevivência"/>
             </div>
-          </div>
-        </div>
-        <div className="col">
-          <div className="card">
-            <div className="slbl">Nível do casal</div>
-            <div style={{display:'flex',alignItems:'baseline',gap:8}}>
-              <span style={{fontSize:32,fontWeight:300,letterSpacing:'-.03em'}}>{xp}</span><span style={{color:'var(--sub)',fontSize:13}}>XP · Nv{lv.l} {lv.n}</span>
-            </div>
-            <div className="bar"><div className="barf" style={{width:xpPct+'%',background:'var(--pur)'}}/></div>
-            <div style={{fontSize:12,color:'var(--sub)',marginTop:8}}>{lv.l<LEVELS.length?`Faltam ${lv.max-xp} XP para ${LEVELS[lv.l].n}`:'Nível máximo 🏆'}</div>
           </div>
         </div>
       </div>}

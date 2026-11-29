@@ -9,11 +9,15 @@ import { firstName } from '@/components/AppModals'
 import { loadPainel, type PainelRows } from '@/lib/services/painel'
 import { bills, byRoom, kpis, rangeOf, shopping, split, weekly, type Periodo } from '@/lib/painel'
 import type { App } from '@/components/app/useNinhoApp'
+import { LEVELS } from '@/lib/xp'
+import { StreaksCard } from '@/components/gamification/StreaksCard'
+import { Achievements } from '@/components/gamification/Achievements'
+import { TaskStreaksCard } from '@/components/nos/Calor'
 
 const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
 export function PainelScreen({ a }: { a: App }) {
-  const { householdId, today, names, tasks, modulos } = a
+  const { householdId, today, names, tasks, modulos, game, me, xp, lv, xpPct } = a
   const solo = !!modulos.solo, pets = modulos.pets !== false
   const [per, setPer] = useState<Periodo>('mes')
   const [rows, setRows] = useState<PainelRows | null>(null)
@@ -130,6 +134,20 @@ export function PainelScreen({ a }: { a: App }) {
           </>}
         </section>
       </div>
+
+      <h2 className="pn-sec" id="pn-conq">Conquistas</h2>
+      <div className="pn-two pn-game">
+        <section className="card pn-card" aria-labelledby="pn-nivel">
+          <div className="pn-h"><h3 id="pn-nivel">{solo ? 'Seu nível' : 'Nível da casa'}</h3><span className="pn-sub">Nv{lv.l} · {lv.n}</span></div>
+          <p className="pn-big"><b className="mono">{xp}</b> XP</p>
+          <div className="pn-xp" role="progressbar" aria-label="Progresso até o próximo nível" aria-valuemin={0} aria-valuemax={100} aria-valuenow={xpPct}><i style={{ width: `${xpPct}%` }}/></div>
+          <p className="row-s">{lv.l < LEVELS.length ? `Faltam ${lv.max - xp} XP para ${LEVELS[lv.l].n}` : 'Nível máximo'}</p>
+          {!solo && <p className="pn-xps"><span><i className="pn-sw pn-g" aria-hidden="true"/>{nm('g')} <b className="mono">{game.scores.g.xp}</b> XP</span><span><i className="pn-sw pn-s" aria-hidden="true"/>{nm('s')} <b className="mono">{game.scores.s.xp}</b> XP</span></p>}
+        </section>
+        <StreaksCard streaks={game.streaks} names={names} me={me}/>
+      </div>
+      <Achievements stats={game.stats} names={names} me={me}/>
+      <TaskStreaksCard tasks={tasks} today={today}/>
     </div>
   )
 }

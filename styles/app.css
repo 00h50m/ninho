@@ -2126,3 +2126,10 @@ html.rp-open body{overflow:hidden}
 .pn-big b{font-size:20px;color:var(--tx)}
 .pn-late{font-size:13px;color:var(--cor-tx);margin:0}
 @media(min-width:861px){.pn .pn-card{max-width:none}}
+.pn-sec{font-size:18px;font-weight:600;margin:22px 0 10px}
+.pn-xp{height:8px;border-radius:4px;background:var(--sf2);overflow:hidden;margin:6px 0 8px}
+.pn-xp i{display:block;height:100%;background:var(--pri);border-radius:0 4px 4px 0}
+.pn-xps{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin:8px 0 0}
+.pn-xps span{display:flex;align-items:center;gap:6px}
+.pn-xps b{color:var(--tx)}
+.pn-game>.card{margin-bottom:14px}

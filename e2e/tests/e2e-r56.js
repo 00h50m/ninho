@@ -67,11 +67,13 @@ const axe = async (p, sel) => { await p.addScriptTag({ content: AXE }); return p
     check(/· Sabrina 1/.test(await heat.locator('.heat-read').innerText()), 'tocar num dia mostra o número em texto: ' + await heat.locator('.heat-read').innerText())
     await heat.locator('.heat-tab summary').click(); await wait(300)
     check(await heat.locator('.heat-tab tbody tr').count() === 5, 'tabela com as 5 semanas')
-    const st = p.locator('section', { hasText: 'Sequências das tarefas' })
-    check(/Regar sequência\s*8\s*dias seguidos/.test((await st.innerText()).replace(/\s+/g, ' ')), 'sequência: Regar 8 dias seguidos')
     check(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), 'sem rolagem lateral')
     const v2 = await axe(p, 'main'); check(v2.length === 0, 'axe sem problemas no Histórico' + (v2.length ? ': ' + v2.join(', ') : ''))
     await heat.screenshot({ path: `${S}/${label}-02-mapa.png` })
+    // as sequências das tarefas ficam no Painel › Conquistas
+    await p.locator(mob ? '.bnb' : '.snav-i', { hasText: 'Painel' }).first().click(); await p.waitForSelector('#tstk-h', { timeout: 15000 }); await wait(500)
+    const st = p.locator('section', { hasText: 'Sequências das tarefas' })
+    check(/Regar sequência\s*8\s*dias seguidos/.test((await st.innerText()).replace(/\s+/g, ' ')), 'sequência: Regar 8 dias seguidos')
     await st.screenshot({ path: `${S}/${label}-03-sequencias.png` })
     await ctx.close()
   }
