@@ -14,9 +14,11 @@ export function DogScheduleCard({ ready, plan, names, routines, today, onMode, o
   onMode: (m: DogMode) => Promise<void>, onCell: (dow: number, period: Period, who: Who | null) => Promise<void>
 }) {
   const [open, setOpen] = useState(plan.mode === 'escala')
+  // fechado: uma linha só; abre para mudar o jeito de dividir
+  const [show, setShow] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   if (!ready) return <section className="card ec" aria-labelledby="ec-t">
-    <div className="slbl" id="ec-t">📅 Quem cuida dos cães</div>
+    <div className="slbl" id="ec-t">Quem cuida dos cães</div>
     <p className="row-s">Hoje as rotinas dos cães alternam sozinhas entre vocês. Para usar uma escala fixa (dona por dia e período), falta rodar a atualização do banco (migration 037).</p>
   </section>
   const load = scheduleLoad(plan.cells)
@@ -32,12 +34,16 @@ export function DogScheduleCard({ ready, plan, names, routines, today, onMode, o
     const k = `${dow}:${p}`; setBusy(k)
     try { await onCell(dow, p, nextWho(cell(dow, p))) } catch { /* aviso já mostrado */ } finally { setBusy(null) }
   }
+  if (!show) return <div className="ec-line">
+    <span>Quem cuida: <b>{plan.mode === 'escala' ? 'escala fixa' : 'alternando'}</b></span>
+    <button className="lnk-inline" onClick={() => setShow(true)} aria-expanded={false}>Mudar</button>
+  </div>
   return (
     <section className="card ec" aria-labelledby="ec-t">
-      <div className="slbl" id="ec-t">📅 Quem cuida dos cães</div>
+      <div className="ec-top"><div className="slbl" id="ec-t">Quem cuida dos cães</div><button className="lnk-inline" onClick={() => setShow(false)} aria-expanded={true}>Fechar</button></div>
       <div className="onb-days" role="radiogroup" aria-label="Como dividir as rotinas dos cães">
-        <button role="radio" aria-checked={plan.mode === 'rodizio'} disabled={busy === 'mode'} className={`onb-day wide ${plan.mode === 'rodizio' ? 'on' : ''}`} onClick={() => mode('rodizio')}>↻ Alternada</button>
-        <button role="radio" aria-checked={plan.mode === 'escala'} disabled={busy === 'mode'} className={`onb-day wide ${plan.mode === 'escala' ? 'on' : ''}`} onClick={() => mode('escala')}>📅 Escala fixa</button>
+        <button role="radio" aria-checked={plan.mode === 'rodizio'} disabled={busy === 'mode'} className={`onb-day wide ${plan.mode === 'rodizio' ? 'on' : ''}`} onClick={() => mode('rodizio')}>Alternada</button>
+        <button role="radio" aria-checked={plan.mode === 'escala'} disabled={busy === 'mode'} className={`onb-day wide ${plan.mode === 'escala' ? 'on' : ''}`} onClick={() => mode('escala')}>Escala fixa</button>
       </div>
       <p className="row-s ec-help">{plan.mode === 'rodizio'
         ? 'As rotinas alternam sozinhas entre vocês, equilibrando com o resto da semana. A escala abaixo fica guardada para quando quiserem usar.'

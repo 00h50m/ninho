@@ -10,9 +10,10 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [__d
 let fails = 0
 const check = (c, m) => { console.log((c ? '  ok - ' : '  FALHOU - ') + m); if (!c) fails++ }
 const errs = [], wait = ms => new Promise(r => setTimeout(r, ms))
-const casaSub = async (pg, t) => { const g = /Despensa|Jantar|^Lista$/.test(t) ? 'Compras' : /Manuten|Faxin|Sugest/.test(t) ? 'Mais' : /^Rotinas$/.test(t) ? 'Tarefas' : null
-  if (g) { await pg.locator('.subtab', { hasText: g }).first().click(); await wait(350) }
-  await ((await pg.locator('.casa-sub .fc', { hasText: t }).count()) ? pg.locator('.casa-sub .fc', { hasText: t }) : pg.locator('.subtab', { hasText: t })).first().click() }
+// Casa num nível só de abas: a aba do grupo e, se for outra tela, o atalho nela (F2)
+const casaSub = async (pg, t) => { const g = /Despensa|Jantar|^Lista$/.test(t) ? 'Compras' : /Manuten|Faxin|Sugest/.test(t) ? 'Mais' : /^Rotinas$/.test(t) ? 'Tarefas' : t
+  await pg.locator('.cnav .subtab', { hasText: g }).first().click(); await new Promise(r => setTimeout(r, 350))
+  if (g !== t && t !== 'Lista') await pg.locator('.casa-go', { hasText: t }).first().click() }
 ;(async () => {
   sql(`insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000c0c1','giovanna@ninho.test'),('00000000-0000-0000-0000-00000000c0c2','sabrina@ninho.test') on conflict do nothing`)
   sql(`select public.ninho_link_member('giovanna@ninho.test','g','${H}')`); sql(`select public.ninho_link_member('sabrina@ninho.test','s','${H}')`)

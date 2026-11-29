@@ -16,14 +16,14 @@ export function GoalsCard(p: MeuDiaProps & { waterGoal: number, compact?: boolea
   if (p.goalsReady === false) return null
   // sem objetivos: só um convite discreto (não ocupa o topo do dia)
   if (p.compact) return <section className="card md-card md-wide md-invite" aria-labelledby="md-obj">
-    <span id="md-obj">🎯 <b>Objetivos</b> <span className="row-s">Um objetivo com prazo ajuda a ver o caminho ("perder 12 kg até dezembro", "40 treinos no ano").</span></span>
+    <span id="md-obj"><b>Objetivos</b> <span className="row-s">Um objetivo com prazo ajuda a ver o caminho ("perder 12 kg até dezembro", "40 treinos no ano").</span></span>
     <button className="btn btn-s" onClick={() => setEdit('new')}>+ Criar objetivo</button>
     {edit && <GoalSheet {...p} goal={null} onClose={() => setEdit(null)}/>}
   </section>
   const mine = p.goals.filter(g => g.who === p.me && g.status !== 'arquivado')
   return (
     <section className="card md-card md-wide" aria-labelledby="md-obj">
-      <div className="slbl" id="md-obj">🎯 Objetivos <button className="lnk" onClick={() => setEdit('new')}>+ Novo</button></div>
+      <div className="slbl" id="md-obj">Objetivos <button className="lnk" onClick={() => setEdit('new')}>+ Novo</button></div>
       {mine.length === 0 ? <p className="row-s">Um objetivo com prazo ajuda a ver o caminho: "perder 12 kg até dezembro", "40 treinos até o fim do ano", "30 dias batendo a água".</p>
         : <div className="gl-list">{mine.map(g => <GoalRow key={g.id} {...p} g={g} onEdit={() => setEdit(g)}/>)}</div>}
       {edit && <GoalSheet {...p} goal={edit === 'new' ? null : edit} onClose={() => setEdit(null)}/>}

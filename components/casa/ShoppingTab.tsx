@@ -11,7 +11,9 @@ import { Sheet } from '@/components/ui/Sheet'
 
 const first = (n: string) => (n || '').split(' ')[0]
 
-export function ShoppingTab({ householdId, me, names, items: allItems, history, state, error, setItems, onReload, requireMe, toast, fail, onFinished, extras = false, stores = false }: {
+export function ShoppingTab({ householdId, me, names, items: allItems, history, state, error, setItems, onReload, requireMe, toast, fail, onFinished, extras = false, stores = false, links }: {
+  /** atalhos logo abaixo do título (Despensa, Jantar) */
+  links?: React.ReactNode,
   householdId: string, me: Who | null, names: Names
   /** Migration 019: unidade, prioridade, quem compra, acabando, recorrência */
   extras?: boolean
@@ -165,8 +167,9 @@ export function ShoppingTab({ householdId, me, names, items: allItems, history, 
       <div className="sh">
         <div><h2>Compras</h2><p>{c.open === 0 ? 'Lista vazia' : `${c.toBuy} para comprar${c.checked ? ` · ${c.checked} no carrinho` : ''}`} · ao vivo entre vocês</p>
           {est && est.known > 0 && <p className="shop-est">≈ <b className="mono">{priceLabel(est.total)}</b>{filtering ? ` no ${STORE_LABEL[where].replace(/^\S+ /, '').toLowerCase()}` : ''} pela última compra{est.known < est.of ? ` (${est.known} de ${est.of} itens com preço)` : ''}</p>}</div>
-        {c.open > 0 && <div className="sh-a"><button className={`btn ${market ? 'btn-p' : 'btn-s'}`} aria-pressed={market} onClick={toggleMarket}>{market ? '✓ Modo mercado' : '🛒 Modo mercado'}</button></div>}
+        {c.open > 0 && <div className="sh-a"><button className={`btn ${market ? 'btn-p' : 'btn-s'}`} aria-pressed={market} onClick={toggleMarket}>{market ? '✓ Modo mercado' : 'Modo mercado'}</button></div>}
       </div>
+      {links}
 
       {state === 'error' && <div className="card loaderr" role="alert">
         <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 6 }}>Não foi possível abrir a lista</div>

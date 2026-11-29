@@ -11,14 +11,14 @@ import { type HealthKind } from '@/lib/caes'
 import type { App } from '@/components/app/useNinhoApp'
 
 export function CaesScreen({ a }: { a: App }) {
-  const { addAccident, buyFood, cz, dogDaily, dogDone, dogRow, dogs, fixAccident, householdId, isPending, names, newBag, openModal, puppies, removeAccident, showError, showToast, today } = a
+  const { modulos, addAccident, buyFood, cz, dogDaily, dogDone, dogRow, dogs, fixAccident, householdId, isPending, names, newBag, openModal, puppies, removeAccident, showError, showToast, today } = a
   return (
     <div className="scr">
       <div className="sh">
         <div><h2>Cães</h2><p>{dogs.length} pet{dogs.length!==1?'s':''}{dogDaily.length>0&&` · ${dogDone}/${dogDaily.length} rotinas hoje`}</p></div>
         <div className="sh-a"><button className="btn btn-s" onClick={()=>openModal('pet')}>+ Adicionar pet</button></div>
       </div>
-      {dogs.length>0&&<DogScheduleCard ready={cz.planReady} plan={cz.dogPlan} names={names} today={today}
+      {dogs.length>0&&!modulos.solo&&<DogScheduleCard ready={cz.planReady} plan={cz.dogPlan} names={names} today={today}
         routines={dogs.flatMap(d=>d.routines.filter(r=>r.frequency==='daily').map(r=>({title:r.title,scheduled_time:r.scheduled_time})))}
         onMode={async m=>{const prev=cz.dogPlan;cz.setDogPlan(p=>({...p,mode:m}))
           try{await cApi.setDogMode(householdId,m);showToast(m==='escala'?'Escala fixa dos cães ligada 📅':'Rotinas dos cães voltam a alternar ↻')}
@@ -40,7 +40,7 @@ export function CaesScreen({ a }: { a: App }) {
               <div key={dog.id} className="card">
                 <div className="dh">
                   <DogAvatar dog={dog}/>
-                  <div style={{minWidth:0,flex:1}}><div className="pname">{dog.name}</div><div className="prole">{dog.breed||'Raça não informada'} · {dog.is_puppy?'Filhote':'Adulto'}</div></div>
+                  <div style={{minWidth:0,flex:1}}><div className="pname">{dog.name}</div>{(dog.breed||dog.is_puppy)&&<div className="prole">{[dog.breed,dog.is_puppy?'Filhote':''].filter(Boolean).join(' · ')}</div>}</div>
                   {daily.length>0&&<Ring pct={Math.round(dDone/daily.length*100)} color="var(--green)" label={`${dDone}/${daily.length}`}/>}
                   <button className="ib" onClick={()=>openModal(cz.available?'dogprofile':'dog',dog)} title={`Editar ${dog.name}`} aria-label={`Editar ${dog.name}`}>✎</button>
                 </div>
@@ -52,7 +52,7 @@ export function CaesScreen({ a }: { a: App }) {
                   <div className="slbl" style={{marginTop:14}}>Periódicas</div>
                   {periodic.map(r=>dogRow(r,{dog}))}
                 </>}
-                <button className="addr" onClick={()=>openModal('routine',{dog,routine:null})}>+ Nova rotina</button>
+                <button className="addr addr-l" onClick={()=>openModal('routine',{dog,routine:null})}>+ Nova rotina</button>
               </div>
             )
           })}

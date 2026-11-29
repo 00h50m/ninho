@@ -40,6 +40,6 @@ describe('sugestões de tarefas', () => {
   it('a janela antiga de sugestões saiu; os botões levam para a aba', () => {
     const src = ['components/NinhoApp.tsx', ...readdirSync('components/app').map(f => 'components/app/' + f), 'components/screens/Casa.tsx'].map(f => readFileSync(f, 'utf8')).join('\n')
     expect(src).not.toContain("openModal('sugg')")
-    expect(src).toContain("['sugestoes','💡 Sugestões']")
+    expect(src).toContain("['sugestoes','Sugestões']")
   })
 })

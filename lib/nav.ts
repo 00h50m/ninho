@@ -4,7 +4,7 @@
 
 export type ModuleId = 'inicio' | 'eu' | 'rotinas' | 'casa' | 'caes' | 'nos'
 export type ScreenId = ModuleId | 'ajustes'
-export type CasaView = 'tarefas' | 'rotinas' | 'compras' | 'manutencao' | 'agenda' | 'faxinao' | 'despensa' | 'jantar' | 'sugestoes'
+export type CasaView = 'tarefas' | 'rotinas' | 'compras' | 'manutencao' | 'agenda' | 'faxinao' | 'despensa' | 'jantar' | 'sugestoes' | 'mais'
 
 export const MODULES: Array<{ id: ModuleId, label: string, hint: string }> = [
   { id: 'inicio', label: 'Início', hint: 'O dia de hoje' },
@@ -52,16 +52,25 @@ export const MD_TABS: Array<{ id: MdTab, icon: string, label: string, short: str
   { id: 'ajustes', icon: '⚙️', label: 'Metas e privacidade', short: 'Ajustes' },
 ]
 
-/** Casa em 4 grupos: Tarefas (e rotinas) · Compras (lista, despensa, jantar) · Agenda · Mais (o resto). */
+/** Casa em 4 grupos, num nível só de abas: Tarefas (e rotinas) · Compras (lista, despensa, jantar) · Agenda · Mais (uma lista do resto).
+ *  A aba leva sempre à tela principal do grupo; as outras telas abrem por um atalho nela e têm "‹ voltar". */
 export type CasaGroup = 'tarefas' | 'compras' | 'agenda' | 'mais'
 export const CASA_GROUP: Record<CasaView, CasaGroup> = {
-  tarefas: 'tarefas', rotinas: 'tarefas', compras: 'compras', jantar: 'compras', despensa: 'compras', agenda: 'agenda', manutencao: 'mais', faxinao: 'mais', sugestoes: 'mais',
+  tarefas: 'tarefas', rotinas: 'tarefas', compras: 'compras', jantar: 'compras', despensa: 'compras', agenda: 'agenda', manutencao: 'mais', faxinao: 'mais', sugestoes: 'mais', mais: 'mais',
 }
-export const CASA_GROUP_LABEL: Record<CasaGroup, string> = { tarefas: 'Tarefas', compras: 'Compras', agenda: 'Agenda', mais: '☰ Mais' }
+export const CASA_GROUP_LABEL: Record<CasaGroup, string> = { tarefas: 'Tarefas', compras: 'Compras', agenda: 'Agenda', mais: 'Mais' }
 
 /** Grupos que têm alguma aba disponível, na ordem, com a soma dos números das abas. */
 export function casaGroups(views: Array<[CasaView, string, number?]>): Array<{ g: CasaGroup, label: string, n: number, views: Array<[CasaView, string, number?]> }> {
   return (['tarefas', 'compras', 'agenda', 'mais'] as CasaGroup[])
     .map(g => { const vs = views.filter(([v]) => CASA_GROUP[v] === g); return { g, label: CASA_GROUP_LABEL[g], n: vs.reduce((a, [, , n]) => a + (n || 0), 0), views: vs } })
     .filter(x => x.views.length > 0)
+}
+
+/** A tela principal de cada grupo (onde a aba leva). */
+export const CASA_HOME: Record<CasaGroup, CasaView> = { tarefas: 'tarefas', compras: 'compras', agenda: 'agenda', mais: 'mais' }
+/** Telas que abrem a partir de outra: para onde o "‹" volta. */
+export function casaParent(v: CasaView): CasaView | null {
+  const home = CASA_HOME[CASA_GROUP[v]]
+  return home === v ? null : home
 }

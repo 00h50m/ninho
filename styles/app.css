@@ -2025,3 +2025,56 @@ html.rp-open body{overflow:hidden}
 .nv{position:fixed;left:0;right:0;margin-inline:auto;width:max-content;top:calc(8px + var(--safe-t,0px));z-index:80;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;border-radius:999px;background:var(--tx);color:var(--bg);font-size:13.5px;box-shadow:var(--shadow-md)}
 .nv-b{border:none;border-radius:999px;padding:8px 14px;background:var(--pri);color:var(--on-pri);font:inherit;font-weight:600;cursor:pointer;min-height:36px}
 .nv-x{border:none;background:transparent;color:inherit;opacity:.7;font-size:14px;padding:6px 8px;cursor:pointer}
+
+/* F2: Casa num nível só de abas, atalhos em texto, "Mais" em lista e a tarefa em duas linhas */
+.cnav{display:flex;gap:2px;padding:3px;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;margin-bottom:16px;max-width:560px}
+.cnav .subtab{flex:1 1 0;min-width:0;min-height:38px;padding:6px 4px;justify-content:center;gap:5px;font-size:13.5px}
+.cnav .subtab-n{padding:0 6px;font-size:10.5px}
+.casa-back{display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;color:var(--sub);font-size:13.5px;padding:4px 0;min-height:var(--touch);margin:-10px 0 4px}
+.casa-back:hover{color:var(--tx)}
+.clinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-6px 0 14px}
+.clink{display:inline-flex;align-items:center;gap:6px;border:none;background:transparent;color:var(--tx);font-size:13.5px;font-weight:500;padding:0;min-height:36px}
+.clink small{color:var(--sub);font-weight:400;font-size:12.5px}
+.clink svg{color:var(--faint)}
+.clink:hover span{text-decoration:underline}
+.mlist{display:flex;flex-direction:column;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rs);overflow:hidden}
+.mrow{display:flex;align-items:center;gap:10px;border:none;border-bottom:1px solid var(--bd);background:transparent;color:var(--tx);text-align:left;padding:14px 14px;min-height:60px;font-size:15px}
+.mrow:last-child{border-bottom:none}
+.mrow:hover{background:var(--sf2)}
+.mrow-t{flex:1;display:flex;flex-direction:column;gap:2px}
+.mrow-t small{color:var(--sub);font-size:12.5px}
+.mrow svg{color:var(--faint)}
+.tsearch{display:flex;gap:8px;align-items:stretch;margin-bottom:14px}
+.tsearch .search{flex:1;margin:0}
+.tfilt{flex-shrink:0;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+.tfilt.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.factive{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub);margin:-6px 0 12px}
+.factive .lnk{border:none;background:transparent;color:var(--pri);font-size:13px;padding:0;min-height:32px;text-decoration:underline}
+.tc2{padding:4px 4px 4px 0;gap:4px}
+.tc2 .tc-info{display:flex;flex-direction:column;gap:2px;border:none;background:transparent;color:var(--tx);text-align:left;padding:8px 6px 8px 14px;min-height:52px;justify-content:center}
+.tc2 .tc-title{margin:0;display:flex;align-items:center;gap:7px}
+.tc-sub{font-size:12.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-help{color:var(--pur)}
+.tc-paused{color:var(--faint)}
+.ess-dot{width:7px;height:7px;border-radius:50%;background:var(--cor);flex-shrink:0}
+.tcat-who{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;font-size:14px}
+.tcat-who .asg button{padding:7px 12px;font-size:13px;min-height:36px}
+.tcat-del{color:var(--cor-tx)}
+/* F2: Cães mais compactos */
+.ec-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--sub);margin:-4px 0 14px}
+.ec-line b{color:var(--tx);font-weight:500}
+.ec-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dh-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
+.addr.addr-l{border:none;background:transparent;text-align:left;padding:8px 0;color:var(--sub)}
+.dh-links .lnk-inline,.ec-line .lnk-inline{min-height:36px}
+/* F2: Meu dia — no celular, um bloco por vez; os números do alto escolhem qual */
+.md-slot{display:contents}
+.md-sum-i[aria-pressed="true"]{border-color:var(--tx);box-shadow:inset 0 0 0 1px var(--tx)}
+@media(max-width:860px){
+  .md-slot.md-fold,.card.md-fold{display:none}
+  .md-sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .md-sum-i{padding:7px 8px;min-height:48px}
+  .md-sum-i b{font-size:13.5px}
+  .md-sum-i small{font-size:11px;line-height:1.2}
+}
+@media(max-width:560px){.md-nav .fc{min-height:40px}}

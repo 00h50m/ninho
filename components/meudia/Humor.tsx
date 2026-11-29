@@ -26,7 +26,7 @@ export function MoodCard(p: MeuDiaProps & { s: PSettings }) {
   const isNow = key === p.today.slice(0, 7)
   return (
     <section className="card md-card md-wide" aria-labelledby="md-humor">
-      <div className="slbl" id="md-humor">😊 Humor {!by.get(p.today) && p.onCheckin && <button className="lnk" onClick={p.onCheckin}>Como está hoje? →</button>}</div>
+      <div className="slbl" id="md-humor">Humor {!by.get(p.today) && p.onCheckin && <button className="lnk" onClick={p.onCheckin}>Como está hoje? →</button>}</div>
       <div className="hm-top">
         <div className="hm-cal">
           <div className="hm-nav">

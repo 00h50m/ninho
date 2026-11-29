@@ -95,6 +95,7 @@ export function DogHealthBlock({ dog, records, today, names, onRecord, onEdit, o
   onRecord: (kind: HealthKind) => void, onEdit: (r: HealthRecord) => void, onBuyFood: (dog: Dog) => void, onNewBag?: (dog: Dog, kg: number) => void
 }) {
   const [open, setOpen] = useState(false)
+  const [reg, setReg] = useState(false)
   const mine = records.filter(r => r.dog_id === dog.id)
   const next = upcomingCare(mine, today, 60)
   const w = currentWeight(records, dog.id)
@@ -111,16 +112,20 @@ export function DogHealthBlock({ dog, records, today, names, onRecord, onEdit, o
         {left != null && left <= 7 && <FoodLow dog={dog} left={left} onBuyFood={onBuyFood} onNewBag={onNewBag}/>}
       </div>}
       <div className="slbl" style={{ marginTop: 10 }}>Saúde</div>
-      {next.length === 0 ? <div className="row-s">Nada previsto para os próximos 60 dias.</div> :
+      {next.length === 0 ? <div className="row-s">Em dia: nada previsto para os próximos 60 dias.</div> :
         next.map(r => <button key={r.id} className={`dh-next ${r.late ? 'late' : r.inDays <= 7 ? 'soon' : ''}`} onClick={() => onRecord(r.kind)}>
-          <span>{kindInfo(r.kind)[1]} {r.title}</span>
+          <span>{r.title}</span>
           <span className="mono">{r.late ? `atrasado ${-r.inDays}d` : r.inDays === 0 ? 'hoje' : `em ${r.inDays}d · ${fmtDate(r.next_date!)}`}</span>
         </button>)}
-      <div className="dh-acts">
-        {HEALTH_KINDS.filter(k => ['vacina', 'vermifugo', 'antipulgas', 'banho', 'peso', 'consulta', 'medicamento'].includes(k[0])).map(([k, ic, l]) =>
-          <button key={k} className="fc" onClick={() => onRecord(k)} aria-label={`Registrar ${l.toLowerCase()} de ${dog.name}`}>{ic} {l}</button>)}
+      {/* registrar e histórico recolhidos: abrem ao tocar */}
+      <div className="dh-links">
+        <button className="lnk-inline" onClick={() => setReg(o => !o)} aria-expanded={reg}>{reg ? 'Fechar' : '+ Registrar cuidado'}</button>
+        {mine.length > 0 && <button className="lnk-inline" onClick={() => setOpen(o => !o)} aria-expanded={open}>{open ? 'Esconder histórico' : `Histórico (${mine.length})`}</button>}
       </div>
-      {mine.length > 0 && <button className="lnk-inline" onClick={() => setOpen(o => !o)} aria-expanded={open}>{open ? 'Esconder histórico' : `Histórico (${mine.length})`}</button>}
+      {reg && <div className="dh-acts">
+        {HEALTH_KINDS.filter(k => ['vacina', 'vermifugo', 'antipulgas', 'banho', 'peso', 'consulta', 'medicamento'].includes(k[0])).map(([k, , l]) =>
+          <button key={k} className="fc" onClick={() => { setReg(false); onRecord(k) }} aria-label={`Registrar ${l.toLowerCase()} de ${dog.name}`}>{l}</button>)}
+      </div>}
       {open && <ul className="dh-hist">{mine.slice(0, 30).map(r => (
         <li key={r.id}><button onClick={() => onEdit(r)}>
           <span className="mono">{fmtDate(r.date)}</span><span>{kindInfo(r.kind)[1]} {r.title}{r.kind === 'peso' && r.weight_kg ? ` · ${String(r.weight_kg).replace('.', ',')} kg` : ''}{r.dose ? ` · ${r.dose}` : ''}</span>

@@ -89,7 +89,7 @@ export function MeuDiaView(p: MeuDiaProps) {
     <div className="md">
       <div className="md-tabs md-nav" role="tablist" aria-label="Meu dia">
         {MD_TABS.map(t => <button key={t.id} role="tab" aria-selected={tab === t.id} className={`fc ${tab === t.id ? 'on' : ''}`} onClick={() => setTab(t.id)}>
-          <span aria-hidden="true">{t.icon}</span><span className="t-full">{t.label}</span><span className="t-short">{t.short}</span></button>)}
+          <span className="t-full">{t.label}</span><span className="t-short">{t.short}</span></button>)}
       </div>
       {tab === 'hoje' && <Today {...p} s={mine} other={other} theirs={theirs}/>}
       {tab === 'habitos' && p.habitos}
@@ -122,25 +122,31 @@ function Today(p: MeuDiaProps & { s: PSettings, other: Who, theirs?: PSettings }
   const lateDoses = doses.filter(d => d.late).length, takenDoses = doses.filter(d => d.taken).length
   const myGoals = p.goals.filter(g => g.who === me && g.status !== 'arquivado')
   const myQuits = p.quits.filter(q => q.who === me)
-  const go = (id: string) => document.getElementById(id)?.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // no celular, um bloco aberto por vez: os números do alto escolhem qual (no computador, todos à vista e o toque rola até ele)
+  const [sec, setSec] = useState<string>(lateDoses ? 'rem' : 'agua')
+  const fold = (k: string) => sec === k ? '' : ' md-fold'
+  const go = (k: string, id: string) => { setSec(k); if (window.matchMedia('(min-width: 861px)').matches) document.getElementById(id)?.closest('.card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+  const tile = (k: string) => ({ 'aria-pressed': sec === k, 'data-k': k })
   return (
     <>
       <nav className="md-sum" aria-label="Resumo de hoje">
-        <button className={`md-sum-i ${pct >= 100 ? 'ok' : ''}`} onClick={() => go('md-agua')}><span aria-hidden="true">💧</span><b>{L2(water)}/{L2(s.water_goal_ml)} L</b><small>água</small></button>
-        <button className={`md-sum-i ${sleep ? 'ok' : ''}`} onClick={() => go('md-sono')}><span aria-hidden="true">😴</span><b>{sleep ? `${fmtN(Number(sleep.value))} h` : 'registrar'}</b><small>sono</small></button>
+        <button className={`md-sum-i ${pct >= 100 ? 'ok' : ''}`} {...tile('agua')} onClick={() => go('agua', 'md-agua')}><b>{L2(water)}/{L2(s.water_goal_ml)} L</b><small>água</small></button>
+        <button className={`md-sum-i ${sleep ? 'ok' : ''}`} {...tile('sono')} onClick={() => go('sono', 'md-sono')}><b>{sleep ? `${fmtN(Number(sleep.value))} h` : 'registrar'}</b><small>sono</small></button>
         {p.foodReady !== false && (() => {
           // "🍽️ restam 1.273 kcal" → número grande e o resto embaixo (não corta no celular)
           const t = food ? food.replace(/^🍽️\s*/, '') : ''
           const m = t.match(/^restam (.+)$/) || t.match(/^(.+ kcal) acima$/)
-          return <button className="md-sum-i" onClick={() => p.onTab?.('comida')}><span aria-hidden="true">🍽️</span><b>{m ? m[1] : t || 'registrar'}</b><small>{!t ? 'comida' : /^restam/.test(t) ? 'restam hoje' : /acima$/.test(t) ? 'acima da meta' : 'comida'}</small></button>
+          return <button className="md-sum-i" onClick={() => p.onTab?.('comida')}><b>{m ? m[1] : t || 'registrar'}</b><small>{!t ? 'comida' : /^restam/.test(t) ? 'restam hoje' : /acima$/.test(t) ? 'acima da meta' : 'comida'}</small></button>
         })()}
-        {doses.length > 0 && <button className={`md-sum-i ${lateDoses ? 'late' : takenDoses === doses.length ? 'ok' : ''}`} onClick={() => go('md-rem')}><span aria-hidden="true">💊</span><b>{takenDoses}/{doses.length}</b><small>{lateDoses ? `${lateDoses} atrasado${lateDoses > 1 ? 's' : ''}` : 'remédios'}</small></button>}
-        <button className={`md-sum-i ${done.size >= s.selfcare.length && s.selfcare.length ? 'ok' : ''}`} onClick={() => go('md-cuidado')}><span aria-hidden="true">🌿</span><b>{done.size}/{s.selfcare.length}</b><small>autocuidado</small></button>
-        <button className="md-sum-i" onClick={() => go('md-treino')}><span aria-hidden="true">🏋️</span><b>{wk.count}</b><small>treino{wk.count === 1 ? '' : 's'} na semana</small></button>
+        {doses.length > 0 && <button className={`md-sum-i ${lateDoses ? 'late' : takenDoses === doses.length ? 'ok' : ''}`} {...tile('rem')} onClick={() => go('rem', 'md-rem')}><b>{takenDoses}/{doses.length}</b><small>{lateDoses ? `${lateDoses} atrasado${lateDoses > 1 ? 's' : ''}` : 'remédios'}</small></button>}
+        <button className={`md-sum-i ${done.size >= s.selfcare.length && s.selfcare.length ? 'ok' : ''}`} {...tile('cuidado')} onClick={() => go('cuidado', 'md-cuidado')}><b>{done.size}/{s.selfcare.length}</b><small>autocuidado</small></button>
+        <button className="md-sum-i" {...tile('treino')} onClick={() => go('treino', 'md-treino')}><b>{wk.count}</b><small>treino{wk.count === 1 ? '' : 's'} na semana</small></button>
+        <button className="md-sum-i" {...tile('humor')} onClick={() => go('humor', 'md-humor')}><b>humor</b><small>calendário</small></button>
+        {p.goalsReady !== false && <button className="md-sum-i" {...tile('obj')} onClick={() => go('obj', 'md-obj')}><b>{myGoals.length || 'criar'}</b><small>objetivo{myGoals.length === 1 ? '' : 's'}</small></button>}
       </nav>
       <div className="md-grid">
-        <section className="card md-card" aria-labelledby="md-agua">
-          <div className="slbl" id="md-agua">💧 Água {streak > 0 && <span className="chip amber">🔥 {streak} dia{streak > 1 ? 's' : ''} na meta</span>}</div>
+        <section className={`card md-card${fold('agua')}`} aria-labelledby="md-agua">
+          <div className="slbl" id="md-agua">Água {streak > 0 && <span className="chip amber">🔥 {streak} dia{streak > 1 ? 's' : ''} na meta</span>}</div>
           <WaterCups ml={water} goal={s.water_goal_ml} cup={s.cup_ml} onAdd={() => run(() => p.onAdd('agua', s.cup_ml))} onUndo={lastCup ? () => run(() => p.onRemove(lastCup)) : undefined}/>
           <div className="md-acts">
             <button className="btn btn-p" onClick={() => run(() => p.onAdd('agua', s.cup_ml))}>+1 copo ({s.cup_ml} ml)</button>
@@ -149,8 +155,8 @@ function Today(p: MeuDiaProps & { s: PSettings, other: Who, theirs?: PSettings }
           </div>
         </section>
 
-        <section className="card md-card" aria-labelledby="md-cuidado">
-          <div className="slbl" id="md-cuidado">🌿 Autocuidado <span className="mono" style={{ color: 'var(--faint)' }}>{done.size}/{s.selfcare.length}</span></div>
+        <section className={`card md-card${fold('cuidado')}`} aria-labelledby="md-cuidado">
+          <div className="slbl" id="md-cuidado">Autocuidado <span className="mono" style={{ color: 'var(--faint)' }}>{done.size}/{s.selfcare.length}</span></div>
           <ul className="rt-check">{s.selfcare.map(item => {
             const on = done.has(item), log = logs.find(l => l.who === me && l.kind === 'autocuidado' && l.date === today && l.data?.item === item)
             return <li key={item}><button className={`rt-step ${on ? 'on' : ''}`} role="checkbox" aria-checked={on} onClick={() => run(() => on && log ? p.onRemove(log) : p.onAdd('autocuidado', null, { item }))}>
@@ -159,8 +165,8 @@ function Today(p: MeuDiaProps & { s: PSettings, other: Who, theirs?: PSettings }
         </section>
 
         <div className="md-stack">
-        {doses.length > 0 && <section className="card md-card" aria-labelledby="md-rem">
-          <div className="slbl" id="md-rem">💊 Remédios</div>
+        {doses.length > 0 && <section className={`card md-card${fold('rem')}`} aria-labelledby="md-rem">
+          <div className="slbl" id="md-rem">Remédios</div>
           <ul className="rt-check">{doses.map(d => <li key={d.med.id + d.time}><button className={`rt-step ${d.taken ? 'on' : ''}`} role="checkbox" aria-checked={!!d.taken}
               onClick={() => run(() => d.taken ? p.onRemove(d.taken) : p.onAdd('remedio', null, { med_id: d.med.id, name: d.med.name, time: d.time }))}>
               <span className="rt-box" aria-hidden="true">{d.taken ? '✓' : ''}</span>
@@ -169,20 +175,20 @@ function Today(p: MeuDiaProps & { s: PSettings, other: Who, theirs?: PSettings }
           <p className="row-s" style={{ marginTop: 6 }}>Só lembrete e registro. Dúvidas sobre remédio: fale com quem receitou.</p>
         </section>}
 
-        <section className="card md-card" aria-labelledby="md-treino">
-          <div className="slbl" id="md-treino">🏋️ Treino</div>
+        <section className={`card md-card${fold('treino')}`} aria-labelledby="md-treino">
+          <div className="slbl" id="md-treino">Treino</div>
           <div className="md-water"><b className="mono">{wk.count}</b><span>treino{wk.count === 1 ? '' : 's'} nesta semana · {wk.minutes} min</span></div>
           <button className="btn btn-s" onClick={() => setWorkout(true)}>+ Registrar treino</button>
         </section>
         </div>
 
-        <SleepCard {...p} run={run}/>
+        <div className={`md-slot${fold('sono')}`}><SleepCard {...p} run={run}/></div>
 
-        {myGoals.length > 0 ? <GoalsCard {...p} waterGoal={s.water_goal_ml}/> : p.goalsReady !== false && <GoalsCard {...p} waterGoal={s.water_goal_ml} compact/>}
+        <div className={`md-slot${fold('obj')}`}>{myGoals.length > 0 ? <GoalsCard {...p} waterGoal={s.water_goal_ml}/> : p.goalsReady !== false && <GoalsCard {...p} waterGoal={s.water_goal_ml} compact/>}</div>
 
         {p.quitsReady !== false && myQuits.length > 0 && <QuitCard {...p} run={run}/>}
 
-        <MoodCard {...p} s={s}/>
+        <div className={`md-slot${fold('humor')}`}><MoodCard {...p} s={s}/></div>
       </div>
 
       <section className="card md-other" aria-labelledby="md-outra">
@@ -218,7 +224,7 @@ function SleepCard(p: MeuDiaProps & { s: PSettings, run: (f: () => Promise<void>
   const R = 34, C = 2 * Math.PI * R
   return (
     <section className="card md-card md-wide" aria-labelledby="md-sono">
-      <div className="slbl" id="md-sono">😴 Sono {w.onGoal > 0 && <span className="chip amber">🌙 {w.onGoal} noite{w.onGoal > 1 ? 's' : ''} na meta</span>}</div>
+      <div className="slbl" id="md-sono">Sono {w.onGoal > 0 && <span className="chip amber">🌙 {w.onGoal} noite{w.onGoal > 1 ? 's' : ''} na meta</span>}</div>
       {(() => { const wk = usualWake(logs, me, today); return wk ? <p className="row-s sl-bed">🌙 Você costuma acordar às <b>{wk}</b>: para dormir {fmtN(s.sleep_goal_h)} h, deite até <b>{bedtime(wk, s.sleep_goal_h)}</b>. O lembrete fica em Ajustes › Notificações › 🌙 Hora de dormir.</p> : null })()}
       <div className="sl-top">
         {night ? <div className="sl-night">

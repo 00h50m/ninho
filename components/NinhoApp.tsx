@@ -58,7 +58,7 @@ export default function NinhoApp({householdId,account}:{householdId:string,accou
   // baixa o resto em segundo plano, depois que a casa carregou
   const ready=a.data.status==='ready'
   useEffect(()=>{if(!ready)return;const t=setTimeout(()=>Object.values(load).forEach(f=>f().catch(()=>{})),300);return()=>clearTimeout(t)},[ready])
-  const {SKIP_LABEL,mods,modulos,laterToday,undoLater,fixTime,adjustForgot,retroForgot,addHouseTemplate,addMaintTemplates,addRoutineTemplate,ag,agenda,aguaPop,archiveHabit,archiveRoutine,askHelp,askOpen,busca,casa,casaOk,casaView,closeModal,createDay,data,dayOpen,deleteEvent,deleteHealth,deleteHouseTemplate,deleteTask,device,dogs,en,eventDone,fabAway,finishSprint,go,goMd,handoffToday,loadSetup,lv,md,mdAdd,mdTab,me,modal,modalData,names,nos,nowHM,onb,openModal,outbox,ownerOfTask,pauseOk,pauseSprint,pauseTask,pauseUntil,periodOk,pickSearch,pickTheme,plan,quickActions,removeDog,removeMaint,removeRoutine,rot,routines,saveEvent,saveHabitDraft,saveHealth,saveMaint,saveMeeting,savePet,saveRoutine,saveRoutineDraft,saveRoutineTemplate,saveTask,saving,screen,sendOutbox,setAskOpen,setBusca,setDayOpen,setEnergy,setOnb,setSprintOpen,setSprintTasks,setToast,settings,setup,showError,showToast,sp,spBusy,sprintOpen,startSprint,streak,swapTask,tasks,theme,thisMeeting,toast,today,toggleSurvival,toggleTask,tplBusy,undoHandoff,updateDog,weekStart,xp}=a
+  const {assignTask,SKIP_LABEL,mods,modulos,laterToday,undoLater,fixTime,adjustForgot,retroForgot,addHouseTemplate,addMaintTemplates,addRoutineTemplate,ag,agenda,aguaPop,archiveHabit,archiveRoutine,askHelp,askOpen,busca,casa,casaOk,casaView,closeModal,createDay,data,dayOpen,deleteEvent,deleteHealth,deleteHouseTemplate,deleteTask,device,dogs,en,eventDone,fabAway,finishSprint,go,goMd,handoffToday,loadSetup,lv,md,mdAdd,mdTab,me,modal,modalData,names,nos,nowHM,onb,openModal,outbox,ownerOfTask,pauseOk,pauseSprint,pauseTask,pauseUntil,periodOk,pickSearch,pickTheme,plan,quickActions,removeDog,removeMaint,removeRoutine,rot,routines,saveEvent,saveHabitDraft,saveHealth,saveMaint,saveMeeting,savePet,saveRoutine,saveRoutineDraft,saveRoutineTemplate,saveTask,saving,screen,sendOutbox,setAskOpen,setBusca,setDayOpen,setEnergy,setOnb,setSprintOpen,setSprintTasks,setToast,settings,setup,showError,showToast,sp,spBusy,sprintOpen,startSprint,streak,swapTask,tasks,theme,thisMeeting,toast,today,toggleSurvival,toggleTask,tplBusy,undoHandoff,updateDog,weekStart,xp}=a
   const navList=navModules({pets:modulos.pets,dogNames:dogs.map(d=>d.name)})
   return(
     <ModulosContext.Provider value={modulos}>
@@ -170,6 +170,20 @@ export default function NinhoApp({householdId,account}:{householdId:string,accou
               ?<button className="btn btn-g" onClick={()=>{closeModal();pauseUntil(t,null)}}>▶ Despausar<small className="menu-s">pausada até {fmtDate(t.paused_until!)}</small></button>
               :<button className="btn btn-g" onClick={()=>openModal('pause',t)}>⏸ Pausar por um tempo<small className="menu-s">viagem, obra, época do ano</small></button>)}
             <button className="btn btn-g" onClick={()=>openModal('task',t)}>✎ Editar tarefa</button>
+          </div>
+        </Sheet>
+      )})()}
+      {modal==='taskcat'&&(()=>{const t:Task=modalData;const opts:Array<[Who|null,string]>=[['g',firstName(names.g)],['s',firstName(names.s)],[null,'Revezando']];return(
+        <Sheet size="sm" title={t.title} onClose={closeModal}>
+          {!modulos.solo&&<div className="tcat-who"><span>Quem faz</span>
+            <div className="asg" role="group" aria-label="Quem faz">{opts.map(([w,l])=><button key={l} className={(t.assigned_to||null)===w?(w?`on-${w}`:'on-r'):''} aria-pressed={(t.assigned_to||null)===w} onClick={()=>{closeModal();assignTask(t.id,w)}}>{l}</button>)}</div>
+          </div>}
+          <div className="menu">
+            <button className="btn btn-g" onClick={()=>openModal('task',t)}>Editar tarefa</button>
+            {pauseOk&&(pausedOn(t,today)
+              ?<button className="btn btn-g" onClick={()=>{closeModal();pauseUntil(t,null)}}>Despausar<small className="menu-s">pausada até {fmtDate(t.paused_until!)}</small></button>
+              :<button className="btn btn-g" onClick={()=>openModal('pause',t)}>Pausar por um tempo<small className="menu-s">viagem, obra, época do ano</small></button>)}
+            <button className="btn btn-g tcat-del" onClick={()=>{closeModal();deleteTask(t.id)}}>Remover tarefa</button>
           </div>
         </Sheet>
       )})()}
