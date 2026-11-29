@@ -16,6 +16,7 @@ import { toNinhoError } from '@/lib/errors'
 import { firstName, initials } from '@/components/AppModals'
 import { GuideContent } from '@/components/Guia'
 import { SistemaCard } from '@/components/Sistema'
+import { BuscarAtualizacao } from '@/components/BuscarAtualizacao'
 import type { App } from '@/components/app/useNinhoApp'
 
 export function AjustesScreen({ a }: { a: App }) {
@@ -89,6 +90,7 @@ export function AjustesScreen({ a }: { a: App }) {
           </div>
           <button className="btn btn-g" style={{marginLeft:'auto'}} onClick={()=>openModal('device')}>Trocar</button>
         </div>}
+        <BuscarAtualizacao/>
       </div>
       <div id="aj-notif" className="aj-sec"/>
       <NotificationsCard householdId={householdId} me={me} names={names} onToast={m=>showToast(m)}

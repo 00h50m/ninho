@@ -2022,7 +2022,7 @@ html.rp-open body{overflow:hidden}
 .semana-row.surv{border-color:var(--cbdr);background:var(--cbg)}
 
 /* ── nova versão disponível ── */
-.nv{position:fixed;left:0;right:0;margin-inline:auto;width:max-content;top:calc(8px + var(--safe-t,0px));z-index:80;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;border-radius:999px;background:var(--tx);color:var(--bg);font-size:13.5px;box-shadow:var(--shadow-md)}
+.nv{position:fixed;left:0;right:0;margin-inline:auto;width:max-content;top:calc(64px + var(--safe-t,0px));z-index:80;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;border-radius:999px;background:var(--tx);color:var(--bg);font-size:13.5px;box-shadow:var(--shadow-md)}
 .nv-b{border:none;border-radius:999px;padding:8px 14px;background:var(--pri);color:var(--on-pri);font:inherit;font-weight:600;cursor:pointer;min-height:36px}
 .nv-x{border:none;background:transparent;color:inherit;opacity:.7;font-size:14px;padding:6px 8px;cursor:pointer}
 
@@ -2078,3 +2078,8 @@ html.rp-open body{overflow:hidden}
   .md-sum-i small{font-size:11px;line-height:1.2}
 }
 @media(max-width:560px){.md-nav .fc{min-height:40px}}
+/* Perfil › Buscar atualização */
+.upd{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--bd);flex-wrap:wrap}
+.upd>div{flex:1}
+.upd-b{flex-shrink:0}
+.upd-r{min-height:36px}

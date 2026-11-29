@@ -1,0 +1,46 @@
+// Perfil › "Buscar atualização": na versão mais nova, avisa e deixa recarregar; com versão nova no ar, atualiza na hora.
+const { chromium } = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright')
+const fs = require('fs')
+const S = (process.env.E2E_SHOTS || '/tmp/ninho-e2e/shots') + '/r64'; fs.rmSync(S, { recursive: true, force: true }); fs.mkdirSync(S, { recursive: true })
+const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [__dirname + '/..'] }), 'utf8')
+const APP = 'http://localhost:3124'
+let fails = 0
+const check = (c, m) => { console.log((c ? '  ok - ' : '  FALHOU - ') + m); if (!c) fails++ }
+const errs = [], wait = ms => new Promise(r => setTimeout(r, ms))
+;(async () => {
+  const b = require('../lib/mute-agua.js')(await chromium.launch())
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' })
+  const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message))
+  await p.goto(APP); await p.waitForSelector('#lg-email')
+  await p.fill('#lg-email', 'giovanna@ninho.test'); await p.fill('#lg-pw', 'senha-gio-123'); await p.locator('.lg-b').click()
+  await p.waitForSelector('.pcard'); await wait(1000)
+  await p.locator('.top-prof').click(); await wait(800)
+  const box = p.locator('#aj-conta .upd')
+  check(await box.count() === 1 && /Versão /.test(await box.innerText()), 'Sua conta mostra a versão e "Buscar atualização"')
+
+  console.log('1. Já na mais nova')
+  await box.locator('.upd-b').click(); await wait(1200)
+  check(/já está na versão mais nova/.test(await box.innerText()), 'avisa que já está na mais nova')
+  check(await box.locator('.upd-r').count() === 1, 'e oferece "Recarregar mesmo assim"')
+  await p.addScriptTag({ content: AXE })
+  const v = await p.evaluate(async () => (await window.axe.run(document.querySelector('#aj-conta'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } })).violations.map(v => `${v.id}(${v.nodes.length})`))
+  check(v.length === 0, 'axe sem problemas' + (v.length ? ': ' + v.join(', ') : ''))
+  await box.screenshot({ path: S + '/01-conta.png' })
+
+  console.log('2. Versão nova no ar')
+  await p.route('**/api/versao', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ version: 'versao-nova-teste' }) }))
+  const nav = p.waitForNavigation({ timeout: 15000 }).then(() => true).catch(() => false)
+  await box.locator('.upd-b').click()
+  check(await nav, 'atualiza (recarrega) na hora')
+
+  console.log('3. Sem conexão')
+  await p.unroute('**/api/versao'); await p.waitForSelector('.pcard', { timeout: 20000 }).catch(() => {}); await wait(800)
+  check(await p.locator('.top-prof').evaluate(e => { const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e === t || e.contains(t) }), 'o aviso de versão não cobre o botão do perfil')
+  await p.locator('.top-prof').click(); await wait(800)
+  await p.route('**/api/versao', r => r.abort())
+  await p.locator('#aj-conta .upd-b').click(); await wait(800)
+  check(/Sem conexão/.test(await p.locator('#aj-conta .upd').innerText()), 'sem internet: avisa para tentar de novo')
+  check(errs.length === 0, 'sem erros de JavaScript' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''))
+  await b.close()
+  console.log(fails ? `== r64: ${fails} FALHA(S)` : '== r64: TUDO OK'); process.exit(fails ? 1 : 0)
+})().catch(e => { console.error(e); console.log('== r64: ERRO'); process.exit(1) })

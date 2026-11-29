@@ -4,18 +4,33 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { APP_VERSION, CHECK_EVERY_MS, MIN_GAP_MS, isNewer } from '@/lib/versao'
 
+/** A versão que está no ar agora (null sem internet ou se o servidor não respondeu). */
+export async function versaoNoAr(): Promise<string | null> {
+  try {
+    const r = await fetch('/api/versao', { cache: 'no-store' })
+    if (!r.ok) return null
+    const j = await r.json()
+    return typeof j?.version === 'string' && j.version ? j.version : null
+  } catch { return null }
+}
+
+/** Pede a versão nova ao service worker e recarrega a página. */
+export async function recarregarApp() {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration()
+    await reg?.update()
+  } catch { /* sem service worker: só recarrega */ }
+  window.location.reload()
+}
+
 export function useNovaVersao() {
   const [nova, setNova] = useState(false)
   const last = useRef(0)
   const check = useCallback(async (force = false) => {
     if (!force && Date.now() - last.current < MIN_GAP_MS) return
     last.current = Date.now()
-    try {
-      const r = await fetch('/api/versao', { cache: 'no-store' })
-      if (!r.ok) return
-      const j = await r.json()
-      if (isNewer(APP_VERSION, j?.version)) setNova(true)
-    } catch { /* sem internet: tenta depois */ }
+    const v = await versaoNoAr()
+    if (isNewer(APP_VERSION, v)) setNova(true)
   }, [])
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') return
@@ -27,12 +42,5 @@ export function useNovaVersao() {
     window.addEventListener('online', onOnline)
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('online', onOnline) }
   }, [check])
-  const atualizar = useCallback(async () => {
-    try {
-      const reg = await navigator.serviceWorker?.getRegistration()
-      await reg?.update()
-    } catch { /* sem service worker: só recarrega */ }
-    window.location.reload()
-  }, [])
-  return { nova, atualizar, dispensar: () => setNova(false) }
+  return { nova, atualizar: recarregarApp, dispensar: () => setNova(false) }
 }
