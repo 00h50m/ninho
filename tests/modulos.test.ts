@@ -26,7 +26,7 @@ describe('módulos da casa', () => {
 
 describe('abas', () => {
   it('sem pets, sem a aba Cães', () => {
-    expect(navModules({ pets: false, dogNames: [] }).map(m => m.id)).toEqual(['inicio', 'eu', 'casa', 'nos'])
+    expect(navModules({ pets: false, dogNames: [] }).map(m => m.id)).toEqual(['inicio', 'eu', 'casa', 'nos', 'painel'])
   })
   it('o subtítulo dos Cães é o nome dos pets da casa', () => {
     const hint = (n: string[]) => navModules({ pets: true, dogNames: n }).find(m => m.id === 'caes')!.hint

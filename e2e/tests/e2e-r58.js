@@ -53,7 +53,7 @@ const axe = async (p, sel) => { await p.addScriptTag({ content: AXE }); return p
 
   console.log('2. A casa nova não vê o que não tem')
   const tabs = await p.locator('.bnb').allInnerTexts()
-  check(!tabs.some(t => /Cães/.test(t)) && tabs.length === 4, 'sem a aba Cães: ' + tabs.map(t => t.trim()).join(' · '))
+  check(!tabs.some(t => /Cães/.test(t)) && tabs.length === 5, 'sem a aba Cães: ' + tabs.map(t => t.trim()).join(' · '))
   const gap = await p.evaluate(() => { const n = document.querySelector('.bnav'); const bs = [...n.querySelectorAll('.bnb')]; return Math.round(n.getBoundingClientRect().right - bs[bs.length - 1].getBoundingClientRect().right) })
   check(gap <= 12, `a barra de baixo ocupa a largura toda com 4 abas (sobra ${gap}px)`)
   check(await p.locator('.chip', { hasText: 'Planejar o dia' }).count() === 0 && await p.locator('.chip', { hasText: 'Faxinão' }).count() === 0, 'sem os atalhos de IA no topo do Início')
@@ -107,7 +107,7 @@ const axe = async (p, sel) => { await p.addScriptTag({ content: AXE }); return p
   await q.goto(APP); await q.waitForSelector('#lg-email')
   await q.fill('#lg-email', 'giovanna@ninho.test'); await q.fill('#lg-pw', 'senha-gio-123'); await q.locator('.lg-b').click()
   await q.waitForSelector('.pcard', { timeout: 20000 }); await wait(1500)
-  check((await q.locator('.bnb').allInnerTexts()).length === 5, 'as 5 abas, com Cães')
+  check((await q.locator('.bnb').allInnerTexts()).length === 6, 'as 6 abas, com Cães e Painel')
   await q.locator('.mob-fab, .fab').first().click(); await wait(600)
   check(/Planejar o dia com IA/.test(await q.locator('.modal').innerText()), 'com o atalho de IA no +')
   await q.keyboard.press('Escape'); await wait(300)

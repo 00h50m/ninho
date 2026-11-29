@@ -33,7 +33,7 @@ import dynamic from 'next/dynamic'
 const opening=()=><div className="loadscr" role="status" aria-live="polite"><span className="spin" aria-hidden="true"/>Abrindo…</div>
 const load={
   meudia:()=>import('@/components/screens/MeuDia'),casa:()=>import('@/components/screens/Casa'),
-  nos:()=>import('@/components/screens/Nos'),caes:()=>import('@/components/screens/Caes'),ajustes:()=>import('@/components/screens/Ajustes'),
+  nos:()=>import('@/components/screens/Nos'),caes:()=>import('@/components/screens/Caes'),painel:()=>import('@/components/screens/Painel'),ajustes:()=>import('@/components/screens/Ajustes'),
   sprint:()=>import('@/components/sprint/SprintPanel'),busca:()=>import('@/components/Busca'),dia:()=>import('@/components/OrganizarDia'),
   perguntar:()=>import('@/components/Perguntar'),onboarding:()=>import('@/components/onboarding/Onboarding'),
 }
@@ -41,6 +41,7 @@ const MeuDiaScreen=dynamic(()=>load.meudia().then(m=>m.MeuDiaScreen),{loading:op
 const CasaScreen=dynamic(()=>load.casa().then(m=>m.CasaScreen),{loading:opening})
 const NosScreen=dynamic(()=>load.nos().then(m=>m.NosScreen),{loading:opening})
 const CaesScreen=dynamic(()=>load.caes().then(m=>m.CaesScreen),{loading:opening})
+const PainelScreen=dynamic(()=>load.painel().then(m=>m.PainelScreen),{loading:opening})
 const AjustesScreen=dynamic(()=>load.ajustes().then(m=>m.AjustesScreen),{loading:opening})
 const SprintPanel=dynamic(()=>load.sprint().then(m=>m.SprintPanel))
 const Busca=dynamic(()=>load.busca().then(m=>m.Busca))
@@ -112,6 +113,7 @@ export default function NinhoApp({householdId,account}:{householdId:string,accou
 
         {/* ── CÃES ── */}
         {screen==='caes'&&<CaesScreen a={a}/>}
+        {screen==='painel'&&<PainelScreen a={a}/>}
 
         {/* ── AJUSTES ── */}
         {screen==='ajustes'&&<AjustesScreen a={a}/>}

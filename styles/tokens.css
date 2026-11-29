@@ -43,6 +43,8 @@
   --amb: #9a5a0c; --abg: #fbebd3; --abdr: #e8c590;
   --cor: #b84a26; --cbg: #fbe3d9; --cbdr: #eab9a6; --cor-tx: #a33f1d;
   --pur: #634aa8; --pbg: #ece6f7; --pbdr: #cbbdec;
+  /* Painel: as duas pessoas nos gráficos (conferidas no validador: cor, daltonismo e contraste) */
+  --dv-g: #2b7d4e; --dv-s: #634aa8;
   --inset: rgba(43, 37, 34, .05);
   --top-bg: rgba(246, 239, 230, .9); --nav-bg: rgba(255, 250, 244, .94);
   --overlay: rgba(43, 37, 34, .42);
@@ -70,6 +72,8 @@
   --amb: #ef9f27; --abg: #2a1a08; --abdr: #5a3a10;
   --cor: #e26a40; --cbg: #2a0e08; --cbdr: #5a2010; --cor-tx: #ff7b6b;
   --pur: #a898f2; --pbg: #1a1040; --pbdr: #3a2880;
+  /* Painel: as duas pessoas nos gráficos (conferidas no validador: cor, daltonismo e contraste) */
+  --dv-g: #3fae86; --dv-s: #9483ea;
   --inset: rgba(0, 0, 0, .2);
   --top-bg: rgba(15, 15, 14, .88); --nav-bg: rgba(18, 18, 17, .94);
   --overlay: rgba(0, 0, 0, .65);
@@ -97,6 +101,8 @@
   --amb: #8a5a10; --abg: #f6ead2; --abdr: #e2c690;
   --cor: #b0482c; --cbg: #f8e2da; --cbdr: #e6b8a8; --cor-tx: #9c3a20;
   --pur: #5b4f9e; --pbg: #e9e6f5; --pbdr: #c8c0e8;
+  /* Painel: as duas pessoas nos gráficos (conferidas no validador: cor, daltonismo e contraste) */
+  --dv-g: #16805f; --dv-s: #5b4f9e;
   --inset: rgba(31, 42, 30, .05);
   --top-bg: rgba(238, 241, 231, .9); --nav-bg: rgba(251, 252, 247, .94);
   --overlay: rgba(31, 42, 30, .42);
@@ -124,6 +130,8 @@
   --amb: #f2b45a; --abg: #2e2312; --abdr: #5e4520;
   --cor: #ff8a72; --cbg: #34181a; --cbdr: #6a2c2a; --cor-tx: #ff9c86;
   --pur: #f39ad0; --pbg: #33183a; --pbdr: #6a3070;
+  /* Painel: as duas pessoas nos gráficos (conferidas no validador: cor, daltonismo e contraste) */
+  --dv-g: #3fb592; --dv-s: #b0569a;
   --inset: rgba(0, 0, 0, .22);
   --top-bg: rgba(18, 20, 42, .88); --nav-bg: rgba(22, 24, 48, .94);
   --overlay: rgba(4, 4, 16, .65);
@@ -151,6 +159,8 @@
   --amb: #925b06; --abg: #f8edd8; --abdr: #e3c892;
   --cor: #c2410c; --cbg: #fbe6dc; --cbdr: #efbfa8; --cor-tx: #a8380a;
   --pur: #4f4a8c; --pbg: #ebeaf4; --pbdr: #c9c6e3;
+  /* Painel: as duas pessoas nos gráficos (conferidas no validador: cor, daltonismo e contraste) */
+  --dv-g: #2c7a4b; --dv-s: #4f4a8c;
   --inset: rgba(0, 0, 0, .04);
   --top-bg: rgba(247, 247, 246, .9); --nav-bg: rgba(255, 255, 255, .94);
   --overlay: rgba(20, 20, 20, .4);

@@ -1,8 +1,8 @@
 // Áreas do app e telas. Sem JSX, para ser usado também em testes e no servidor.
-// Cinco áreas na barra: Início, Meu dia, Casa, Cães, Nós. As rotinas com passos ficam em Casa
+// Seis áreas na barra: Início, Meu dia, Casa, Cães, Nós e Painel (os números da casa). As rotinas com passos ficam em Casa
 // (Tarefas › Rotinas) e os hábitos no Meu dia. Ajustes fica no perfil e em Nós.
 
-export type ModuleId = 'inicio' | 'eu' | 'rotinas' | 'casa' | 'caes' | 'nos'
+export type ModuleId = 'inicio' | 'eu' | 'rotinas' | 'casa' | 'caes' | 'nos' | 'painel'
 export type ScreenId = ModuleId | 'ajustes'
 export type CasaView = 'tarefas' | 'rotinas' | 'compras' | 'manutencao' | 'agenda' | 'faxinao' | 'despensa' | 'jantar' | 'sugestoes' | 'mais'
 
@@ -12,6 +12,7 @@ export const MODULES: Array<{ id: ModuleId, label: string, hint: string }> = [
   { id: 'casa', label: 'Casa', hint: 'Tarefas, rotinas, compras e agenda' },
   { id: 'caes', label: 'Cães', hint: 'Os pets da casa' },
   { id: 'nos', label: 'Nós', hint: 'Semana, reunião e conquistas' },
+  { id: 'painel', label: 'Painel', hint: 'Os números da casa' },
 ]
 
 const joinNames = (n: string[]) => n.length <= 1 ? (n[0] || '') : n.length === 2 ? `${n[0]} e ${n[1]}` : `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}`

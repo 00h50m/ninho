@@ -67,7 +67,7 @@ describe('temas', () => {
 
 describe('navegação', () => {
   it('cinco áreas no menu principal (as rotinas ficam em Casa, os hábitos no Meu dia)', () => {
-    expect(MODULES.map(m => m.label)).toEqual(['Início', 'Meu dia', 'Casa', 'Cães', 'Nós'])
+    expect(MODULES.map(m => m.label)).toEqual(['Início', 'Meu dia', 'Casa', 'Cães', 'Nós', 'Painel'])
     expect(legacyScreen('rotinas')).toEqual({ screen: 'casa', casa: 'rotinas' })
     expect(moduleOf('rotinas')).toBe('casa')
   })
