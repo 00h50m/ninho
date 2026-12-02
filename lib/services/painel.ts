@@ -48,3 +48,23 @@ export async function loadPainel(householdId: string, today: string, catOf: (tas
     events: e.filter(x => x.kind !== 'vencimento').map(x => x.date),
   }
 }
+
+// ── Data de início das métricas (migration 048) ─────────────────────────
+export interface MetricsSince { available: boolean, since: string | null, by: 'g' | 's' | null, at: string | null }
+
+/** A data de início da casa. Sem a migration 048, available = false (o resto do Painel funciona igual). */
+export async function loadMetricsSince(householdId: string): Promise<MetricsSince> {
+  const r = await supabase.from('households').select('metrics_since,metrics_since_by,metrics_since_at').eq('id', householdId).maybeSingle()
+  if (r.error) {
+    if (r.error.code !== '42703' && !isMissingTable(r.error)) logError('carregar a data de início', r.error)
+    return { available: false, since: null, by: null, at: null }
+  }
+  const d: any = r.data || {}
+  return { available: true, since: d.metrics_since || null, by: d.metrics_since_by === 'g' || d.metrics_since_by === 's' ? d.metrics_since_by : null, at: d.metrics_since_at || null }
+}
+
+/** Muda a data de início (null = voltar a contar desde sempre). Nada é apagado. */
+export async function setMetricsSince(householdId: string, since: string | null, by: 'g' | 's' | null): Promise<void> {
+  const r = await supabase.rpc('ninho_set_metrics_since', { p_household_id: householdId, p_date: since, p_by: by })
+  if (r.error) { logError('mudar a data de início', r.error); throw new NinhoError(r.error, 'mudar a data de início') }
+}

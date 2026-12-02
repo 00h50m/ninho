@@ -2133,3 +2133,8 @@ html.rp-open body{overflow:hidden}
 .pn-xps span{display:flex;align-items:center;gap:6px}
 .pn-xps b{color:var(--tx)}
 .pn-game>.card{margin-bottom:14px}
+.pn-since{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:-6px 0 14px}
+.pn-since b{color:var(--tx);font-weight:500}
+.pn-since .lnk-inline{min-height:36px}
+.pn-since-f{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.pn-since-f .onb-f{flex:1;min-width:160px;margin:0}

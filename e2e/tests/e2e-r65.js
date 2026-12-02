@@ -22,7 +22,7 @@ const axe = async (p, sel) => { await p.addScriptTag({ content: AXE }); return p
   sql(`insert into task_completions (task_id, household_id, completed_by, date)
     select id, '${H}', 's', '${today}' from tasks where household_id='${H}' and active limit 2 on conflict do nothing`)
   sql(`insert into shopping_items (household_id, title, category, added_by, done_at, checked_by, price) values
-    ('${H}','Arroz teste','outros','g', now() - interval '1 day','g', 25.90), ('${H}','Leite teste','outros','g', now(),'s', null)`)
+    ('${H}','Arroz teste','outros','g', now(),'g', 25.90), ('${H}','Leite teste','outros','g', now(),'s', null)`)
   sql(`insert into house_events (household_id, title, date, kind, paid) values
     ('${H}','Luz teste', date_trunc('month','${today}'::date)::date, 'vencimento', true),
     ('${H}','Água teste', (date_trunc('month','${today}'::date) + interval '1 month - 1 day')::date, 'vencimento', false)`)

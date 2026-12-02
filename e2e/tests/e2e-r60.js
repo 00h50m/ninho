@@ -25,6 +25,8 @@ const axe = async (p, sel) => { await p.addScriptTag({ content: AXE }); return p
   for (const [label, vp, mob] of [['cel', { width: 390, height: 844 }, true], ['pc', { width: 1280, height: 860 }, false]]) {
     console.log(`== ${label}`)
     const ctx = await b.newContext({ viewport: vp, isMobile: mob, hasTouch: mob, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' })
+    // relógio do navegador fixo no meio do dia (a lista depende da hora: perto da meia-noite tudo vira "próximas 2 horas")
+    await ctx.clock.setFixedTime(new Date(`${today}T12:00:00-03:00`))
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept())
     await p.goto(APP); await p.waitForSelector('#lg-email')
     await p.fill('#lg-email', 'giovanna@ninho.test'); await p.fill('#lg-pw', 'senha-gio-123'); await p.locator('.lg-b').click()

@@ -6,8 +6,10 @@ import { CAT } from '@/lib/constants'
 import { fmtDate } from '@/lib/dates'
 import { semEmoji } from '@/lib/casaLinha'
 import { firstName } from '@/components/AppModals'
-import { loadPainel, type PainelRows } from '@/lib/services/painel'
-import { bills, byRoom, kpis, rangeOf, shopping, split, weekly, type Periodo } from '@/lib/painel'
+import { loadMetricsSince, loadPainel, setMetricsSince, type MetricsSince, type PainelRows } from '@/lib/services/painel'
+import { bills, byRoom, clip, comparable, kpis, rangeOf, shopping, split, weekly, type Periodo } from '@/lib/painel'
+import { Sheet } from '@/components/ui/Sheet'
+import { toNinhoError } from '@/lib/errors'
 import type { App } from '@/components/app/useNinhoApp'
 import { LEVELS } from '@/lib/xp'
 import { StreaksCard } from '@/components/gamification/StreaksCard'
@@ -17,7 +19,7 @@ import { TaskStreaksCard } from '@/components/nos/Calor'
 const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
 export function PainelScreen({ a }: { a: App }) {
-  const { householdId, today, names, tasks, modulos, game, me, xp, lv, xpPct } = a
+  const { householdId, today, names, tasks, modulos, game, me, xp, lv, xpPct, refreshStats, showToast, showError } = a
   const solo = !!modulos.solo, pets = modulos.pets !== false
   const [per, setPer] = useState<Periodo>('mes')
   const [rows, setRows] = useState<PainelRows | null>(null)
@@ -29,6 +31,18 @@ export function PainelScreen({ a }: { a: App }) {
     loadPainel(householdId, today, catOf).then(setRows).catch(() => setErr(true))
   }, [householdId, today, catOf])
   useEffect(() => { load() }, [load])
+  // data de início das métricas (048): o Painel e as Conquistas contam só dali em diante
+  const [ms, setMs] = useState<MetricsSince | null>(null)
+  const [msOpen, setMsOpen] = useState(false)
+  useEffect(() => { loadMetricsSince(householdId).then(setMs).catch(() => setMs(null)) }, [householdId])
+  const since = ms?.since || null
+  async function changeSince(v: string | null) {
+    try {
+      await setMetricsSince(householdId, v, me)
+      setMs(await loadMetricsSince(householdId)); refreshStats(); setMsOpen(false)
+      showToast(v ? `Contando desde ${fmtDate(v)}` : 'Contando tudo de novo, desde o começo')
+    } catch (e) { showError(toNinhoError(e, 'mudar a data de início')) }
+  }
 
   const r = rangeOf(per, today)
   const prevLabel = per === 'semana' ? 'semana passada' : 'mês passado'
@@ -46,8 +60,9 @@ export function PainelScreen({ a }: { a: App }) {
   if (err) return <div className="scr">{head}<div className="card inline-err" role="alert">Não foi possível carregar o painel. <button className="lnk" onClick={load}>Tentar de novo</button></div></div>
   if (!rows) return <div className="scr">{head}{tabs}<div className="loadscr" role="status"><span className="spin" aria-hidden="true"/>Carregando…</div></div>
 
-  const d = { ...rows, events: rows.events.filter(x => x >= r.from && x <= r.end).length }
-  const ks = kpis(d, r, { pets })
+  const d = { ...clip(rows, since), events: rows.events.filter(x => x >= r.from && x <= r.end && (!since || x >= since)).length }
+  const ks = kpis(d, r, { pets, since })
+  const cmp = comparable(r, since)
   const wk = weekly(d, today, 8)
   const max = Math.max(1, ...wk.map(w => w.total))
   const sp = split(d, r)
@@ -62,13 +77,18 @@ export function PainelScreen({ a }: { a: App }) {
     <div className="scr pn">
       {head}
       {tabs}
+      {ms?.available && <div className="pn-since">
+        <span>{since ? <>Contando desde <b>{fmtDate(since)}</b>{ms.by && ms.at ? ` · ${nm(ms.by)} mudou em ${fmtDate(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(ms.at)))}` : ''}</> : 'Contando desde o começo'}</span>
+        <button className="lnk-inline" onClick={() => setMsOpen(true)}>Recomeçar ou mudar</button>
+      </div>}
+      {msOpen && <SinceSheet since={since} today={today} onClose={() => setMsOpen(false)} onSave={changeSince}/>}
 
       <section className="pn-kpis" aria-label="Números do período">
         {ks.map(k => (
           <div key={k.k} className="pn-kpi">
             <b className="mono">{k.value}</b>
             <span>{k.label}</span>
-            {k.k !== 'agenda' && <small>{k.delta == null ? (k.prev === 0 && k.value > 0 ? (per === 'semana' ? 'nada na semana passada' : 'nada no mês passado') : ' ') : `${k.delta > 0 ? '↑' : k.delta < 0 ? '↓' : '='} ${Math.abs(k.delta)}% vs. ${prevLabel}`}</small>}
+            {k.k !== 'agenda' && <small>{k.delta == null ? (!cmp ? `desde ${fmtDate(since!)}` : k.prev === 0 && k.value > 0 ? (per === 'semana' ? 'nada na semana passada' : 'nada no mês passado') : ' ') : `${k.delta > 0 ? '↑' : k.delta < 0 ? '↓' : '='} ${Math.abs(k.delta)}% vs. ${prevLabel}`}</small>}
             {k.k === 'agenda' && <small>{per === 'semana' ? 'nesta semana' : 'neste mês'}</small>}
           </div>
         ))}
@@ -149,5 +169,25 @@ export function PainelScreen({ a }: { a: App }) {
       <Achievements stats={game.stats} names={names} me={me}/>
       <TaskStreaksCard tasks={tasks} today={today}/>
     </div>
+  )
+}
+
+/** Recomeçar a contar: hoje, outra data ou de novo desde o começo. Nada é apagado. */
+function SinceSheet({ since, today, onClose, onSave }: { since: string | null, today: string, onClose: () => void, onSave: (v: string | null) => Promise<void> }) {
+  const [d, setD] = useState(since || today)
+  const [busy, setBusy] = useState(false)
+  const run = async (v: string | null) => { setBusy(true); try { await onSave(v) } finally { setBusy(false) } }
+  return (
+    <Sheet size="sm" title="Data de início das métricas" onClose={onClose}>
+      <p className="row-s" style={{ marginBottom: 14 }}>O Painel e as Conquistas (XP, nível, sequências e medalhas) passam a contar a partir desse dia, para a casa toda. <b>Nada é apagado</b>: dá para voltar a contar tudo quando quiser.</p>
+      <div className="menu">
+        <button className="btn btn-p" disabled={busy} onClick={() => run(today)}>Recomeçar hoje ({fmtDate(today)})</button>
+        <div className="pn-since-f">
+          <label className="onb-f"><span>Ou a partir de</span><input className="fi" type="date" max={today} value={d} onChange={e => setD(e.target.value)}/></label>
+          <button className="btn btn-s" disabled={busy || !d || d > today} onClick={() => run(d)}>Usar esta data</button>
+        </div>
+        {since && <button className="btn btn-g" disabled={busy} onClick={() => run(null)}>Contar tudo de novo, desde o começo</button>}
+      </div>
+    </Sheet>
   )
 }

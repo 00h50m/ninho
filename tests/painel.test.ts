@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bills, byRoom, delta, kpis, monthEnd, rangeOf, shopping, split, weekly, type PainelInput } from '@/lib/painel'
+import { bills, byRoom, clip, comparable, delta, kpis, monthEnd, rangeOf, shopping, split, weekly, type PainelInput } from '@/lib/painel'
 
 // Dados fictícios. 2026-11-25 é quarta-feira.
 const TODAY = '2026-11-25'
@@ -54,5 +54,24 @@ describe('números', () => {
     const m = rangeOf('mes', TODAY)
     expect(shopping(D, m)).toEqual({ items: 2, spent: 10.5, priced: 1 })
     expect(bills(D, m, TODAY)).toEqual({ paid: 1, open: 2, late: 1 })
+  })
+})
+
+describe('data de início das métricas', () => {
+  it('sem data, nada muda; com data, só conta dali em diante', () => {
+    expect(clip(D, null)).toBe(D)
+    const c = clip(D, '2026-11-24')
+    expect(c.tasks.map(x => x.date)).toEqual(['2026-11-24', '2026-11-25'])
+    expect(c.dogs.length).toBe(2)
+    expect(c.buys.length).toBe(0)
+    expect(c.bills.map(x => x.date)).toEqual(['2026-11-30', '2026-12-05'])
+  })
+  it('não compara com um período que começou antes da data', () => {
+    const r = rangeOf('semana', TODAY)
+    expect(comparable(r, null)).toBe(true)
+    expect(comparable(r, '2026-11-16')).toBe(true)
+    expect(comparable(r, '2026-11-20')).toBe(false)
+    const k = kpis(clip(D, '2026-11-20'), r, { pets: true, since: '2026-11-20' })
+    expect(k[0]).toMatchObject({ value: 3, prev: 0, delta: null })
   })
 })

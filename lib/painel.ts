@@ -42,11 +42,12 @@ export function delta(now: number, prev: number): number | null {
 
 export interface Kpi { k: 'tarefas' | 'caes' | 'compras' | 'agenda', label: string, value: number, prev: number, delta: number | null }
 
-export function kpis(d: PainelInput, r: Range, o: { pets: boolean }): Kpi[] {
+export function kpis(d: PainelInput, r: Range, o: { pets: boolean, since?: string | null }): Kpi[] {
   const n = (rows: { date: string }[], a: string, b: string) => rows.filter(x => inR(x.date, a, b)).length
+  const cmp = comparable(r, o.since ?? null)
   const k = (key: Kpi['k'], label: string, rows: { date: string }[]): Kpi => {
-    const value = n(rows, r.from, r.to), prev = n(rows, r.prevFrom, r.prevTo)
-    return { k: key, label, value, prev, delta: delta(value, prev) }
+    const value = n(rows, r.from, r.to), prev = cmp ? n(rows, r.prevFrom, r.prevTo) : 0
+    return { k: key, label, value, prev, delta: cmp ? delta(value, prev) : null }
   }
   return [
     k('tarefas', 'tarefas feitas', d.tasks),
@@ -104,3 +105,13 @@ export function bills(d: PainelInput, r: Range, today: string): { paid: number, 
 export function monthEnd(date: string): string {
   return addDays(monthStart(addDays(monthStart(date), 32)), -1)
 }
+
+/** Só o que aconteceu a partir da data de início das métricas (null = desde sempre). Nada é apagado. */
+export function clip<T extends Pick<PainelInput, 'tasks' | 'dogs' | 'buys' | 'bills'>>(d: T, since: string | null): T {
+  if (!since) return d
+  const keep = <T extends { date: string }>(rows: T[]) => rows.filter(x => x.date >= since)
+  return { ...d, tasks: keep(d.tasks), dogs: keep(d.dogs), buys: keep(d.buys), bills: keep(d.bills) }
+}
+
+/** A comparação com o período anterior só vale se ele começou depois da data de início. */
+export const comparable = (r: Range, since: string | null) => !since || r.prevFrom >= since
